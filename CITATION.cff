@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you reference this upper bound, certificate, or Lean 4 formalization, please cite it as below."
+title: "Certified Finite-Bin Upper Bounds for Unrestricted Additive Two-Bases (Erdős Problem #791)"
+type: software
+repository-code: "https://github.com/Baigker/erdos-791-additive-2-bases"
+version: "1.0-0.4540"
+date-released: "2026-12-04"
+authors:
+  - family-names: "Li"
+    given-names: "Chengxi"
+keywords:
+  - "Erdos Problem 791"
+  - "finite additive 2-bases"
+  - "Rohrbach problem"
+  - "additive combinatorics"
+  - "postage stamp problem"
+  - "branch-and-bound"
+  - "exact rational certificate"
+  - "Lean 4"
+  - "AI4Math"
+license: "MIT"
+abstract: >-
+  Certified upper bound limsup R(k)/k^2 <= 227/500 = 0.454 (equivalently
+  liminf g(n)^2/n >= 500/227 > 2.2026) and explicit finite bound
+  R(k) <= floor((227/500)*k^2 + 16*(k+2)) for unrestricted finite additive
+  2-bases (Erdos Problem #791), improving Yu (2015, 0.4585) and Alzahrani
+  (2016, 0.45504), accompanied by a Lean 4.12.0 proof of the finite-bin
+  reduction theorem and three exact certificate checkers.

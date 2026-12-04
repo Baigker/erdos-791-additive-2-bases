@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,enumitem,url,xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{RGB}{24,78,158}
+\definecolor{softbg}{RGB}{244,247,252}
+\definecolor{rulegray}{RGB}{205,214,226}
+
+\newcommand{\highlightbox}[1]{%
+  \begin{center}
+  \fcolorbox{accent}{softbg}{%
+    \begin{minipage}{0.94\linewidth}
+    \vspace{4pt}#1\vspace{4pt}
+    \end{minipage}%
+  }
+  \end{center}
+}
+
+\title{\textbf{How to Check an Upper Bound for Finite Additive Two-Bases}\\[4pt]
+\large An Accessible Guide to Our Certified Upper Bound $227/500 = 0.454$ for Erd\H{o}s Problem~\#791}
+\author{Chengxi Li}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\highlightbox{%
+\textbf{Intended Audience.} This short companion paper explains our result and
+methodology in plain language for readers outside pure number theory (such as
+computer science, AI, and optimization researchers). The mathematical proofs
+and exact verification specifications appear in the full technical manuscript
+\texttt{paper/main.pdf}.
+
+\medskip
+\textbf{Headline Result.} For unrestricted finite additive $2$-bases
+(Rohrbach's problem; Erd\H{o}s Problem~\#791), we prove the explicit bound
+$R(k)\le \lfloor \frac{227}{500}k^2 + 16(k+2)\rfloor$ for all $k\ge 1$, hence
+\[
+ \sigma := \limsup_{k\to\infty}\frac{R(k)}{k^2} \le \frac{227}{500} = 0.4540,
+ \qquad
+ c := \liminf_{n\to\infty}\frac{g(n)^2}{n} \ge \frac{500}{227} \approx 2.202643.
+\]
+This improves the upper bounds reported by Yu (2015) and Alzahrani (2016).
+The proof combines a finite counting argument with exact arithmetic on an
+explicit certificate.}
+
+\section{What Is the Problem? (Explained in One Minute)}
+
+Imagine designing a set of $k$ postage stamp denominations (always including a
+zero stamp, permitting sums with fewer than two positive stamps). Suppose every envelope may
+carry \textbf{at most two stamps}, with repeated denominations allowed.
+
+\medskip
+\noindent\textbf{Question.} \emph{How long an unbroken range of integer postage
+values $0, 1, 2, \ldots, N$ can you represent using $k$ denominations?}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Example ($k=3$):} Choose $A = \{0, 1, 2\}$. Pairwise sums give
+$0+0=0$, $0+1=1$, $0+2=2$, $1+2=3$, $2+2=4$, covering $[0, 4]$ without gaps
+($N=4$).
+\item \textbf{Example ($k=4$):} Choose $A = \{0, 1, 3, 4\}$. Pairwise sums give
+all integers from $0$ through $8$ (e.g., $2=1+1$, $5=1+4$, $6=3+3$, $7=3+4$,
+$8=4+4$), covering $[0, 8]$ ($N=8$).
+\end{itemize}
+
+In number theory, such a set $A\subset\mathbb{Z}_{\ge 0}$ satisfying
+$\{0,1,\ldots,N\}\subseteq A+A$ is called an \textbf{unrestricted finite
+additive $2$-basis}. Let $R(k)$ denote the largest achievable $N$ for $k$
+denominations, and equivalently let $g(n)$ denote the minimum number of
+denominations required to cover $[0, n]$.
+
+\paragraph{Why is an upper bound difficult?}
+There are $k(k+1)/2$ unordered pairs of denominations. Several pairs can
+give the same value, and a basis must cover every integer through $N$.
+An upper bound must account for this requirement for every possible basis.
+
+\section{Comparison with earlier bounds}
+Yu reported $\sigma\le0.4585$ in 2015. Alzahrani's 2016 thesis gives
+$0.4550452314$ on p.~21 and $0.45504$ in the abstract. These bounds apply
+to unrestricted bases. In the other direction, Kohonen's construction
+gives $\liminf R(k)/k^2\ge85/294$. The exact asymptotic constant
+remains open.
+
+\section{Core Idea in Three Steps (A Computer Science View)}
+
+Instead of Fourier analysis, we reframe the number-theoretic problem as a
+\textbf{continuous global optimization problem with an exact machine-checkable
+proof}. The entire pipeline has three conceptually simple stages:
+
+\begin{center}
+\fbox{\parbox{0.92\linewidth}{\small
+\textbf{Step 1 — Histogram Reduction (proved in Lean~4 kernel):}
+Compress any finite $2$-basis $A$ into a $32$-bin probability histogram
+$p = (p_0,\ldots,p_{31})$. Pigeonhole counting turns sumset coverage into $528$
+supply--demand quadratic inequalities.\\[4pt]
+\textbf{Step 2 — Branch-and-Bound on 31 Free Coordinates + LP Relaxation (C++20 / HiGHS, $\approx 8$\,h):}
+Split the threshold root box in its 31 free coordinates into $596{,}736$ boxes and
+attach an exact integer refutation to every box ($185$\,MB certificate).\\[4pt]
+\textbf{Step 3 — Exact Certificate Verification:}
+Replay the full $185$\,MB tree from scratch using pure integer/rational
+arithmetic across two independent Python checkers and a compiled Lean~4 checker.
+}}
+\end{center}
+
+\subsection*{Step 1: Compressing Infinitely Many Discrete Sets into a 32-Bin Histogram}
+
+Take a $k$-element set $A$ covering $[0,N]$, with $N>0$. Assign $x$ the
+bin index $\min(\lfloor 32x/N\rfloor,31)$. The fraction of elements in each
+bin is $p_i$. The 32 fractions sum to one, leaving 31 independent coordinates.
+
+Now apply basic supply--demand counting (the pigeonhole principle) to any
+contiguous window of target buckets $[a, b)$:
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Demand:} The window $[aN/32, bN/32)$ contains roughly
+$\frac{b-a}{32} N$ integers that must all be represented as $x+y$.
+\item \textbf{Supply:} If $x+y$ falls in this window, the bucket indices $i, j$
+of $x$ and $y$ must satisfy $a - 1 \le i + j < b$.
+\end{itemize}
+Because supply must cover demand across \emph{every} choice of $0 \le a < b \le
+32$ (all $\binom{33}{2} = 528$ sub-intervals simultaneously), we obtain
+Theorem~1:
+\[
+ \sigma \le C_{32} := \max_{p \in \Delta_{31}} \min_{0 \le a < b \le 32}
+ \frac{32}{2(b-a)} \sum_{a-1 \le i+j < b} p_i p_j.
+\]
+It suffices to show that every histogram has a window with normalized supply
+below $227/500$. The finite counting argument then gives
+$\sigma\le227/500$. Lean checks this implication.
+
+\subsection*{Step 2: Exhausting the Entire Threshold Root Box via Branch-and-Bound}
+
+Maximizing a minimum of $528$ nonconvex quadratic forms over a $31$-dimensional
+continuous domain cannot be proved by gradient descent or neural networks,
+because heuristic optimizers might miss a hidden peak. Instead, we switch to
+monotone \textbf{cumulative coordinates} $F_s = p_0 + \cdots + p_{s-1}$
+($0 = F_0 \le F_1 \le \cdots \le F_{32} = 1$) and partition the continuous
+space like a high-dimensional \textbf{KD-tree} (branch-and-bound):
+
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Initial root box:} Any distribution achieving $0.454$ cannot have
+too little mass near $0$ (or small sums fail) or too much mass near $0$ (or
+large sums fail). Exact integer-squared inequalities prune away the infeasible
+margins before branching even begins.
+\item \textbf{Monotone splitting:} Whenever a coordinate box $[L, U]$ is split
+at a midpoint along coordinate $F_j$, we enforce monotonicity on both child
+boxes ($L$ and $U$ stay nondecreasing), guaranteeing that no valid cumulative
+distribution can ever slip through the cracks.
+\item \textbf{Two pruning weapons that close every leaf box:}
+  \begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Weapon A — Fast Monotone Interval Pruning ($73.7\%$ of leaves;
+  $439{,}964$ boxes):} The cumulative pair count $S_s(F)$ is provably
+  \emph{monotone increasing} in the vector $F$. Therefore, over any box
+  $[L, U]$, the supply of window $[a, b)$ is bounded above simply by
+  $S_b(U) - S_{\max(0,a-1)}(L)$ --- just two corner evaluations instantly rule out
+  nearly three-quarters of all boxes.
+  \item \textbf{Weapon B2 — McCormick LP Relaxation ($26.3\%$ of leaves;
+  $156{,}772$ boxes):} For harder boxes where a single window is not enough,
+  a linear programming solver (HiGHS) searches for nonnegative integer weights
+  combining multiple windows together with nonnegative linear/product brackets
+  (McCormick envelopes) that tightly bound the quadratic terms $F_i F_j$.
+  Expanding the resulting polynomial and evaluating positive terms at $U$ and
+  negative terms at $L$ yields a single exact integer inequality refuting the
+  entire box.
+  \end{itemize}
+\end{enumerate}
+
+After roughly $8$ hours on $36$ CPU threads, the C++20/HiGHS engine partitioned
+the entire $31$-dimensional root box into $596{,}735$ splits and $596{,}736$
+certified leaves ($439{,}964 + 156{,}772$), covering all feasible points in the root box.
+
+\subsection*{Step 3. Replaying the certificate}
+The search produces one certificate tree. A reader can check it with any
+of three programs:
+\begin{itemize}
+\item The standalone Python checker verifies the shard digest, reconstructs
+the boxes and checks every strict leaf inequality with rational arithmetic.
+\item A second Python checker computes the same quadratic expressions directly
+from ordered pairs of bin masses. Its implementation provides a cross-check
+on the prefix expansion in the first.
+\item A Lean~4 program checks the same certificate using integer arithmetic.
+The separate Lean theorem proves the finite counting inequality and derives
+the finite and asymptotic bounds given the grid inequality.
+\end{itemize}
+The kernel proof names the grid statement as a hypothesis. The mathematical
+justification of the tree rules appears in the technical paper. The
+executable checkers verify all $439{,}964+156{,}772=596{,}736$ leaves.
+
+\section{What the computation establishes}
+A feasible 32-bin distribution attains a value above $0.45108$, so the
+optimum of this grid model is within $0.00292$ of $227/500$. This also
+shows why this grid cannot certify $0.450$. Establishing a stronger upper
+bound on a finer grid would require a new proof for that grid.
+
+For reproduction commands and the hash of the proof tree, see the README
+in the accompanying release.
+
+\end{document}

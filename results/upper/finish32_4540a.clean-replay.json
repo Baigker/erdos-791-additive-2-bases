@@ -1,0 +1,25 @@
+{
+ "command": [
+  "python3",
+  "verify_upper_standalone.py",
+  "results/UPPER_RECORD_CERTIFICATE.json"
+ ],
+ "interpreter": "Python 3.9.18 (7.3.15+dfsg-1build3, Apr 01 2024, 03:12:48)\n[PyPy 7.3.15 with GCC 13.2.0]",
+ "isolated_directory": true,
+ "manifest_sha256": "b68f18678eb4963c75441f2d72253b32c9e39d02af0ac8211d985058a320ea3c",
+ "seconds": 1048.6666369438171,
+ "result": {
+  "alzahrani_benchmark_minus_bound": "13/12500",
+  "certificate_content_sha256": "b68f18678eb4963c75441f2d72253b32c9e39d02af0ac8211d985058a320ea3c",
+  "decimal_display": "0.454000000000",
+  "nodes": {
+   "A": 439964,
+   "B2": 156772,
+   "R": 85889,
+   "S": 596735
+  },
+  "upper": "227/500",
+  "verified": true,
+  "yu_minus_bound": "9/2000"
+ }
+}

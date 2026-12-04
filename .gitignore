@@ -1,0 +1,18 @@
+# Large proof shard (185.3 MB) exceeds GitHub's 100 MB per-file Git limit.
+# Distribute via GitHub Release Asset v1.0-0.4540 instead of committing to Git.
+results/upper/finish32_4540a.tree.jsonl.gz
+
+# Build and runtime caches
+__pycache__/
+*.pyc
+.lake/
+*.olean
+*.ilean
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+.DS_Store
