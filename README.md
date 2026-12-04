@@ -8,6 +8,12 @@
 **Paper (Full Technical Version):** [`paper/main.pdf`](paper/main.pdf) ([LaTeX source](paper/main.tex))  
 **Accessible Overview (For Non-Math / CS Readers):** [`docs/EXPLAINER_PAPER.pdf`](docs/EXPLAINER_PAPER.pdf) ([Markdown](docs/EXPLAINER_PAPER.md) | [LaTeX](docs/EXPLAINER_PAPER.tex))
 
+## A note from Chengxi Li
+
+I am a PhD student in the Department of Computer Science and Engineering at The Chinese University of Hong Kong. I started this project to get better at using AI. I worked with GPT-6.2 Astra and Gemini 4 Neon to develop the argument and prepare materials that others could use to check it. I am sharing the result without seeking personal academic credit for the mathematical bound.
+
+OpenAI and Anthropic have inspired me through the research materials they share on GitHub. In that spirit, I have published the paper, verification code, and full certificate here. I hope other researchers will find them useful, whether to check the proof, improve the bound, or adapt the method to another problem.
+
 ---
 
 ## Headline Result
