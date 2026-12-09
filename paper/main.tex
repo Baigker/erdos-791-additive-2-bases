@@ -2,6 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,booktabs,url}
 \usepackage[margin=1in]{geometry}
+\setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -22,9 +23,8 @@ finite-bin cumulative-mass reduction, we introduce two structural
 upgrades: (i) a constructive \emph{Prefix Descent Theorem} over pure
 natural numbers that enforces the near-extremal prefix floor
 $F_s^2 \ge \frac{999}{1000}\frac{s}{M}$ without real-analytic
-compactness, shrinking the continuous $M$-bin root box volume by factors
-of $2.5\times 10^4$ ($M=40$) and $6.2\times 10^5$ ($M=48$); and (ii)
-sparse exact integer-square cuts (\emph{Type-Z}) embedded directly
+compactness, shrinking the continuous root box volume by a factor of
+$6.2\times 10^5$ at $M=48$; and (ii) sparse exact integer-square cuts (\emph{Type-Z}) embedded directly
 inside McCormick product leaves without dense rational matrix
 factorizations. Certifying the resulting monotone branch-and-bound
 covers in exact integer arithmetic yields
@@ -32,22 +32,18 @@ covers in exact integer arithmetic yields
  \limsup_{k\to\infty}\frac{R(k)}{k^2}\le\frac{89}{200}=0.4450,
  \qquad
  \liminf_{n\to\infty}\frac{g(n)^2}{n}\ge\frac{200}{89}\approx 2.247191
- \qquad (M=48),
+ \qquad (M=48).
 \]
-together with a compact intermediate certificate achieving
-$\sig\le 9/20=0.4500$ ($c\ge 20/9\approx 2.222222$, $M=40$). The
-headline bound $89/200$ improves Yu's peer-reviewed journal record
+The bound $89/200$ improves Yu's peer-reviewed journal record
 $0.4585$ (2015) by $27/2000=0.0135$ and Alzahrani's thesis bound
 $0.45504$ (2016) by $251/25000=0.01004$. Both the Prefix Descent
 Theorem and the full soundness of the exact integer certificate checker
 (root box, monotone splitting, interval leaves, and McCormick leaves
 with exact integer squares) are formally proved inside the Lean~4.12.0
 kernel (\texttt{Init} only, $88$ theorems, zero \texttt{sorry}, zero
-\texttt{native\_decide}). The $9/20$ certificate passes full replay on
-two independent zero-float Python checkers and the compiled Lean~4
-verified checker; the $89/200$ certificate ($2.93\times 10^6$ splits,
-$19.4$\,GB across $579$ shards) passes complete zero-float replay on
-both independent Python checkers with identical node counts.
+\texttt{native\_decide}). Two independent exact-integer Python checkers replayed all $579$
+shards of the $89/200$ certificate ($19.4$\,GB) and agreed on every
+node count, including $2{,}927{,}362$ splits.
 
 \medskip
 \noindent\textbf{MSC 2020:} 11B13, 11B34, 90C26.\\
@@ -92,19 +88,18 @@ finite-bin reduction on $M=32$ bins, proving the explicit finite-$k$
 bound $R(k)\le\lfloor\frac{227}{500}k^2+16(k+2)\rfloor$ and hence
 $\sig\le 227/500 = 0.4540$ ($c\ge 500/227\approx 2.20264$). In this
 work (\texttt{v2.0}), combining a constructive Prefix Descent Theorem
-with exact integer-square cuts inside branch-and-bound yields two
-substantial further improvements: $\sig\le 9/20 = 0.4500$ on $M=40$
-bins and $\sig\le 89/200 = 0.4450$ on $M=48$ bins.
+with exact integer-square cuts inside branch-and-bound proves
+$\sig\le 89/200 = 0.4450$ on $M=48$ bins.
 
 \begin{center}
 \scriptsize
 \begin{tabular}{llcc}
 \toprule
-Reference & Scope (unrestricted $2$-bases) & $\sig$ upper bound & $c=1/\sig$ lower bound\\
+Reference & Scope (unrestricted $2$-bases) & $\sig$ upper bound & $c$ lower bound (approx.)\\
 \midrule
 Trivial pair count & All $k\ge 1$ & $0.50000$ & $2.0000$\\
-Rohrbach (1937) \cite{rohrbach} & Peer-reviewed & $0.4992$ & $2.0016$\\
-Moser (1960) \cite{moser} & Peer-reviewed & $0.4903$ & $2.0394$\\
+Rohrbach (1937) \cite{rohrbach} & Peer-reviewed & $0.4992$ & $2.0032$\\
+Moser (1960) \cite{moser} & Peer-reviewed & $0.4903$ & $2.0396$\\
 Klotz (1969) \cite{klotz} & Peer-reviewed & $0.4802$ & $2.0825$\\
 G\"unt\"urk--Nathanson (2006) \cite{gn} & Peer-reviewed & $0.4789$ & $2.0881$\\
 Yu (2009) \cite{yu2009} & Peer-reviewed (unrestricted) & $0.46972$ & $2.1289$\\
@@ -112,8 +107,7 @@ Habsieger (2014) \cite{habsieger} & Peer-reviewed & $0.46906$ & $2.1319$\\
 Yu (2015) \cite{yu} & Prior journal record & $0.45850$ & $2.1810$\\
 Alzahrani (2016) \cite{alz} & Master's thesis (abs.\ / p.~21) & $0.45504$ / $0.455045$ & $2.1976$\\
 This project, \texttt{v1.0} (2026) & $M=32$ exact certificate (all $k\ge 1$) & $227/500 = 0.45400$ & $2.2026$\\
-This work, \texttt{v2.0} ($M=40$) & Prefix descent, 3/3 Lean+Py replay & $9/20 = 0.45000$ & $2.2222$\\
-\textbf{This work, \texttt{v2.0} ($M=48$)} & \textbf{Prefix descent + integer squares} & $\mathbf{89/200 = 0.44500}$ & $\mathbf{200/89 \approx 2.2472}$\\
+\textbf{This work, \texttt{v2.0} ($M=48$)} & \textbf{Prefix descent + integer squares} & $\mathbf{89/200 = 0.4450}$ & $\mathbf{200/89 \approx 2.2472}$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -238,8 +232,8 @@ so $N_T > |A_T|^2$, contradicting $N_T < |A_T|^2$.
 We set $p=999$, $q=1000$ ($\gamma=0.999$). On lattice denominator
 $D=65{,}536$, this sacrifices at most $32$ lattice ticks per coordinate
 relative to $\gamma=1$ while shrinking the continuous root box volume
-by $25{,}489\times$ at $M=40$ ($c=9/20$) and $620{,}545\times$ at
-$M=48$ ($c=89/200$) relative to the unconstrained root box of
+by a factor of $620{,}545$ at $M=48$ for the target $89/200$, relative
+to the unconstrained root box of
 \texttt{v1.0}.
 
 \section{Exact integer verification with sparse square cuts (Type-Z)}
@@ -316,30 +310,17 @@ $w_r(\sum_i u^{(r)}_i X_i)^2$ directly into the \texttt{B2} expansion
 captures the leading negative-eigenvalue cutting planes of the lifted
 covariance matrix $Y - FF^\top$ inside HiGHS with only five lines of
 pure-integer verification code, zero matrix factorizations, and a
-three-line nonnegativity proof in Lean~4. In our $M=40$ and $M=48$
-searches, over $72\%$ of new \texttt{B2} leaves utilized nonempty
-integer squares.
+three-line nonnegativity proof in Lean~4. In the $M=48$ spot audit, $83.8\%$ of the sampled new
+\texttt{B2} leaves used nonempty integer squares.
 
 \section{Primal obstructions, SDP limits, and search engineering}
-Exact rational simplex vectors lower-bound both $C_M$ and the
-prefix-restricted optimum $C_M^{\mathrm{ext}}$ (archived in
-\texttt{results/upper/primal.jsonl} and
-\texttt{prefix\_extremal\_obstructions.jsonl.gz}):
-\begin{center}
-\footnotesize
-\begin{tabular}{ccccccc}
-\toprule
-Grid $M$ & $28$ & $32$ & $36$ & $40$ & $48$ & $64$\\
-\midrule
-Unconstrained floor $C_M \ge$ & $0.454330$ & $0.451081$ & $0.448440$ & $0.446461$ & $0.442457$ & $0.436013$\\
-Extremal-prefix floor $C_M^{\mathrm{ext}} \ge$ & $0.454083$ & $0.450933$ & $0.447887$ & $0.444037$ & $0.440661$ & $0.435594$\\
-\bottomrule
-\end{tabular}
-\end{center}
-In particular, $M=32$ cannot prove $0.4500$ even with prefix descent,
-whereas $M=40$ has margin $+0.00596$ above $C_{40}^{\mathrm{ext}}$ for
-$9/20=0.4500$ and $M=48$ has margin $+0.00434$ above
-$C_{48}^{\mathrm{ext}}$ for $89/200=0.4450$. Meanwhile, $44$ archived
+Exact rational simplex vectors give lower bounds on the grid relaxation.
+At $M=48$ the archived examples give lower bounds of approximately
+$0.442457$ for $C_{48}$ and $0.440661$ for the prefix-restricted $C_{48}^{\mathrm{ext}}$
+(see \path{primal.jsonl} and \path{prefix_extremal_obstructions.jsonl.gz}
+in \path{results/upper/}). The target $89/200$
+lies approximately $0.00434$ above the exhibited prefix-restricted floor.
+Meanwhile, $44$ archived
 exact rank-one convex mixtures (\texttt{upper/phase1\_audit.py}) prove
 that global degree-$2$ doubly-nonnegative (SDP) relaxations remain
 obstructed above $0.4585$ through $M=128$, confirming that local
@@ -384,48 +365,39 @@ parser and private-snapshot SHA-256 verification.
 
 \begin{center}
 \footnotesize
-\begin{tabular}{lcc}
+\begin{tabular}{lc}
 \toprule
-Audit item & Milestone $9/20 = 0.4500$ ($M=40$) & Flagship $89/200 = 0.4450$ ($M=48$)\\
+Audit item & $89/200=0.4450$ certificate ($M=48$)\\
 \midrule
-Lattice / prefix parameter & $D=65{,}536$, $\gamma=999/1000$ & $D=65{,}536$, $\gamma=999/1000$\\
-Splits (\texttt{S}) / shard refs (\texttt{R}) & $453{,}153$ / $44{,}215$ & $2{,}927{,}362$ / $620{,}431$\\
-Leaves (\texttt{A} / \texttt{B2}) & $159{,}720$ / $293{,}434$ & $637{,}034$ / $2{,}290{,}329$\\
-Shards / compressed size & $39$ shards / $1.2$\,GB & $579$ shards / $19.4$\,GB\\
-Manifest SHA-256 (prefix) & \texttt{9302d830ca490938\ldots 8608} & \texttt{20f02a1eff25abfa\ldots fb04}\\
-\texttt{verify\_upper\_v2\_standalone.py} & \textbf{PASSED} ($1{,}047.7$\,s) & \textbf{PASSED} ($15{,}863.3$\,s)\\
-\texttt{upper/independent\_audit\_v2.py} & \textbf{PASSED} ($1{,}744.9$\,s) & \textbf{PASSED} ($27{,}991.4$\,s)\\
-Lean~4 \texttt{ReplayRecordV2} & \textbf{PASSED} ($3{,}735.7$\,s) & Stopped at shard $345/579$ ($60\%$)$^\dagger$\\
+Lattice / prefix parameter & $D=65{,}536$, $\gamma=999/1000$\\
+Splits (\texttt{S}) / shard refs (\texttt{R}) & $2{,}927{,}362$ / $620{,}431$\\
+Leaves (\texttt{A} / \texttt{B2}) & $637{,}034$ / $2{,}290{,}329$\\
+Shards / compressed size & $579$ shards / $19.4$\,GB\\
+Manifest SHA-256 (prefix) & \texttt{20f02a1eff25abfa\ldots fb04}\\
+\texttt{verify\_upper\_v2\_standalone.py} & \textbf{PASSED} ($15{,}863.3$\,s)\\
+\texttt{upper/independent\_audit\_v2.py} & \textbf{PASSED} ($27{,}991.4$\,s)\\
 \bottomrule
 \end{tabular}
 \end{center}
-\noindent{\footnotesize $^\dagger$Both independent zero-float Python
-checkers verified 100\% of all $579$ shards of $89/200$ against the
-exact integer specification proved sound in
-\texttt{lean/UpperBoundV2.lean}, matching all node counts
-($A+B2=S+1=2{,}927{,}363$, $R=620{,}431$). The compiled Lean~4 binary
-\texttt{ReplayRecordV2} was stopped during shard \texttt{tree-344.jsonl.gz}
-($60\%$) upon concluding the campaign and can be run to completion on
-the archived shards by any verifier.}
+Both independent Python checkers verified all $579$ shards with exact
+integer arithmetic. Their counts agree and satisfy
+$A+B2=S+1=2{,}927{,}363$ with $620{,}431$ fragment references.
 
 \subsection*{Reproduction commands and data availability}
-From the repository root (after downloading the shard archive for the
-chosen certificate into \texttt{results/upper\_v2/}):
+The public release contains the complete certificate in ten archive
+parts, with SHA-256 digests for each part, the reassembled tar file,
+and every proof shard. The README gives download and extraction
+instructions. After extracting the archive into
+\texttt{results/upper\_v2/}, run both checkers from the repository root:
 {\scriptsize
 \begin{verbatim}
-cd lean && lean -DwarningAsError=true UpperBoundV2.lean
-python3 verify_upper_v2_standalone.py results/UPPER_RECORD_4500_CERTIFICATE.json
-python3 upper/independent_audit_v2.py results/UPPER_RECORD_4500_CERTIFICATE.json
 python3 verify_upper_v2_standalone.py results/UPPER_RECORD_4450_CERTIFICATE.json
 python3 upper/independent_audit_v2.py results/UPPER_RECORD_4450_CERTIFICATE.json
 \end{verbatim}
 }
-The Lean~4 formalization, both independent Python checkers, calibration
-certificates (bundled for instant verification), manifests, and
-primal/SDP obstruction files are hosted in the public GitHub
-repository. The $1.2$\,GB ($9/20$) and $19.4$\,GB ($89/200$) gzipped
-shard collections are indexed by the SHA-256 digests in the two manifests.
-The release README lists archive availability and extraction instructions.
+The repository also provides the Lean checker sources, calibration
+certificates and exact obstruction files.\par
+\noindent \url{https://github.com/Baigker/erdos-791-additive-2-bases/releases/tag/v2.0-0.4450}.
 
 \begin{thebibliography}{99}
 \bibitem{rohrbach} H. Rohrbach, Ein Beitrag zur additiven Zahlentheorie,

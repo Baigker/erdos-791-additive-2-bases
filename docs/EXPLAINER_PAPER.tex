@@ -17,7 +17,7 @@
   \end{center}
 }
 
-\title{\textbf{Breaking a 90-Year Number Theory Record Twice: From $0.4585$ Down to $89/200 = 0.4450$}\\[4pt]
+\title{\textbf{An Upper Bound of $89/200 = 0.4450$ for Additive Two-Bases}\\[4pt]
 \large An Accessible Guide to Our Prefix-Descent Proof and Lean~4 Verified Checker for Erd\H{o}s Problem~\#791}
 \author{Chengxi Li}
 \date{December 2026}
@@ -33,18 +33,15 @@ Complete formal proofs and verification specs appear in
 \texttt{paper/main.pdf}.
 
 \medskip
-\textbf{Headline Results.} For unrestricted finite additive $2$-bases
-(Rohrbach's problem; Erd\H{o}s Problem~\#791), we establish two new
-certified upper bounds:
+\textbf{The result.} For unrestricted finite additive $2$-bases
+(Rohrbach's problem; Erd\H{o}s Problem~\#791), the certificate gives
 \[
  \sigma := \limsup_{k\to\infty}\frac{R(k)}{k^2} \le \frac{89}{200} = 0.4450,
  \qquad
  c := \liminf_{n\to\infty}\frac{g(n)^2}{n} \ge \frac{200}{89} \approx 2.247191
- \qquad (M=48),
+ \qquad (M=48).
 \]
-together with a compact $1.2$\,GB milestone $\sigma \le 9/20 = 0.4500$
-($c \ge 20/9 \approx 2.222222$, $M=40$). The flagship bound $0.4450$
-improves Yu's peer-reviewed record ($0.4585$, 2015) by \textbf{$0.0135$}
+The bound $0.4450$ improves Yu's peer-reviewed record ($0.4585$, 2015) by \textbf{$0.0135$}
 and Alzahrani's thesis record ($0.45504$, 2016) by \textbf{$0.01004$}
 --- a larger single leap than Yu (2015) achieved over Habsieger (2014).
 All mathematical soundness theorems (both the reduction and the
@@ -86,11 +83,9 @@ in the universe can asymptotically beat $\sigma$.
 
 \section{Historical Record Progression (1937--2026)}
 
-For 89 years, upper bounds relied almost exclusively on intricate
-Fourier-analytic exponential sums. Our non-Fourier optimization +
-formal verification framework has now pushed the record down three
-times in rapid succession (\texttt{v1.0}: $0.4540$, \texttt{v2.0}:
-$0.4500$ and $0.4450$):
+The table traces selected upper bounds for unrestricted bases. Each
+entry in the last column is the reciprocal of the corresponding upper
+bound, rounded to four decimal places.
 
 \begin{center}
 \footnotesize
@@ -99,8 +94,8 @@ $0.4500$ and $0.4450$):
 Year & Author(s) (unrestricted $2$-bases only) & $\sigma$ upper bound ($\downarrow$) & $c=1/\sigma$ lower bound ($\uparrow$)\\
 \midrule
 ---  & Trivial pair count & $0.50000$ & $2.0000$\\
-1937 & H. Rohrbach (\emph{Math.\ Z.}) & $0.4992$ & $2.0016$\\
-1960 & L. Moser (\emph{Acta Arith.}) & $0.4903$ & $2.0394$\\
+1937 & H. Rohrbach (\emph{Math.\ Z.}) & $0.4992$ & $2.0032$\\
+1960 & L. Moser (\emph{Acta Arith.}) & $0.4903$ & $2.0396$\\
 1969 & W. Klotz (\emph{Crelle}) & $0.4802$ & $2.0825$\\
 2006 & G\"unt\"urk--Nathanson (\emph{Acta Arith.}) & $0.4789$ & $2.0881$\\
 2009 & G. Yu (\emph{Proc.\ AMS}, unrestricted) & $0.46972$ & $2.1289$\\
@@ -108,8 +103,7 @@ Year & Author(s) (unrestricted $2$-bases only) & $\sigma$ upper bound ($\downarr
 2015 & G. Yu (\emph{J.\ Number Theory}; prior journal record) & $0.45850$ & $2.1810$\\
 2016 & S. M. Alzahrani (M.S.\ thesis; sharpest prior) & $0.45504$ & $2.1976$\\
 2026 & This project, \texttt{v1.0} ($M=32$, finite-$k$ bound) & $227/500 = 0.45400$ & $2.2026$\\
-2026 & This work, \texttt{v2.0} ($M=40$, 3/3 Lean+Py replay) & $9/20 = 0.45000$ & $2.2222$\\
-\textbf{2026} & \textbf{This work, \texttt{v2.0} ($M=48$, flagship)} & $\mathbf{89/200 = 0.44500}$ & $\mathbf{200/89 \approx 2.2472}$\\
+\textbf{2026} & \textbf{This work, \texttt{v2.0} ($M=48$)} & $\mathbf{89/200 = 0.4450}$ & $\mathbf{200/89 \approx 2.2472}$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -119,14 +113,11 @@ Year & Author(s) (unrestricted $2$-bases only) & $\sigma$ upper bound ($\downarr
 2009 proved $0.419822$). All bounds above concern the standard
 \emph{unrestricted} problem (Erd\H{o}s~\#791).
 
-\section{What Unlocked the Leap From $0.4540$ to $0.4450$?}
+\section{How Does the Proof Reach 89/200?}
 
-Our \texttt{v1.0} release ($0.4540$ on $M=32$ bins) had nearly
-exhausted the $32$-bin model (an explicit $32$-bin distribution reaches
-$0.45108$). Reaching $0.4500$ and $0.4450$ required scaling to $M=40$
-and $M=48$ dimensions --- where naive branch-and-bound would normally
-blow up exponentially. Three mathematical and algorithmic breakthroughs
-in \texttt{v2.0} crushed the dimensional barrier:
+A prefix-restricted distribution on the $32$-bin grid already exceeds
+the target $89/200$. The certificate uses $48$ bins.
+Three features made it possible to close that grid.
 
 \begin{enumerate}[leftmargin=1.5em]
 \item \textbf{Pure-$\mathbb{N}$ Prefix Descent Theorem ($620{,}545\times$ smaller search space!):}
@@ -138,9 +129,8 @@ efficient} smaller $2$-basis! Iterating this elementary argument shows
 (using pure natural-number induction, with zero calculus or topology)
 that we only need to rule out distributions satisfying the much tighter
 prefix floor $F_s \ge \sqrt{0.999\, s/M}$. Before a single branch split
-is made, this theorem shrinks the $40$-bin root box volume by
-\textbf{$25{,}489\times$} and the $48$-bin root box volume by
-\textbf{$620{,}545\times$}!
+is made, this theorem shrinks the $48$-bin root box volume by a
+factor of $620{,}545$.
 
 \item \textbf{Sparse Exact Integer-Square Cuts (\emph{Type-Z} leaves):}
 In \texttt{v1.0}, plain McCormick LP relaxations (\texttt{B2}) struggled
@@ -148,10 +138,9 @@ on curved regions, while dense SDP matrices (\texttt{Type-C}) were too
 slow to verify. In \texttt{v2.0}, we extract just $1$--$5$ leading
 negative-eigenvalue directions inside the HiGHS LP solver and add
 nonnegative integer squares $w_r (\sum_i u^{(r)}_i X_i)^2 \ge 0$
-directly into the \texttt{B2} polynomial expansion. This adds only five
-lines of integer code to the verifier, requires zero matrix
-factorizations, and closed \textbf{over $72\%$ of new \texttt{B2} leaves}
-($83.8\%$ in our $M=48$ spot audit).
+directly into the \texttt{B2} polynomial expansion. The verifier checks these squares in five lines of integer code
+without matrix factorization. In the $M=48$ spot audit, $83.8\%$ of the sampled new
+\texttt{B2} leaves used these squares.
 
 \item \textbf{Incremental LP Reuse and Depth-32 Subtree Parallelism:}
 Reusing a single HiGHS model across square-cut rounds raised volume
@@ -181,26 +170,12 @@ axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
 Even checks the entire $M=8$, $49/100$ calibration tree (including $7$
 integer-square leaves) as a closed zero-hypothesis theorem directly
 inside the Lean kernel.
-\item \textbf{Independent Zero-Float Replay of Our Two New Records:}
-  \begin{itemize}[leftmargin=1.2em]
-  \item \textbf{$9/20 = 0.4500$ ($M=40$, $1.2$\,GB, $39$ shards):}
-  Passed \textbf{all three} independent checkers in full ---
-  \texttt{verify\_upper\_v2\_standalone.py} ($17.5$\,min),
-  \texttt{independent\_audit\_v2.py} ($29.1$\,min), and the compiled
-  Lean~4 Verified Checker \texttt{ReplayRecordV2} ($62.3$\,min), all
-  reporting identical node counts ($S=453{,}153$, $A=159{,}720$,
-  $B2=293{,}434$, $R=44{,}215$).
-  \item \textbf{$89/200 = 0.4450$ ($M=48$, $19.4$\,GB, $579$ shards):}
-  Passed \textbf{both} independent zero-float Python checkers in full:
-  \texttt{verify\_upper\_\allowbreak v2\_standalone.py} ($4.4$\,h) and
-  \texttt{independent\_\allowbreak audit\_v2.py} ($7.8$\,h), with identical node
-  counts ($S=2{,}927{,}362$, $A=637{,}034$, $B2=2{,}290{,}329$,
-  $R=620{,}431$), implementing the exact integer specification proved
-  sound in \texttt{UpperBoundV2.lean}. (The third replay via compiled
-  \texttt{ReplayRecordV2} stopped during shard $345/579$
-  [$60\%$] when the campaign concluded and can be run to completion by
-  any third party on the archived shards.)
-  \end{itemize}
+\item \textbf{Independent replay of the $89/200$ certificate.}
+Two exact-integer Python checkers each read all $579$ shards ($19.4$\,GB).
+The standalone checker took $4.4$ hours and the independent audit took
+$7.8$ hours. Both counted $2{,}927{,}362$ splits, $637{,}034$ interval
+leaves, $2{,}290{,}329$ product-bound leaves and $620{,}431$ fragment
+references.
 \end{itemize}
 
 \section{Takeaways for Computer Science and AI4Math}
@@ -220,11 +195,10 @@ the Lean~4 kernel, and the resulting exact integer certificates are
 independently replayed from scratch without a single floating-point
 operation.
 \item[3. Practical reproducibility at scale.]
-Anyone can check the Lean~4 Verified Checker proofs in seconds
-(\texttt{lean UpperBoundV2.lean}), replay the $M=8$/$M=16$ calibration
-certificates instantly, replay the full $0.4500$ record in $17.5$\,min
-from a $1.2$\,GB GitHub Release download, and audit the flagship
-$19.4$\,GB $0.4450$ record using the shard availability information in the release README.
+Readers can try the bundled calibration examples and independently
+replay the $89/200$ certificate using the ten archive parts, SHA-256
+checksums and commands in the \href{https://github.com/Baigker/erdos-791-additive-2-bases#download-and-replay-the-certificate}{repository README}. The repository also
+includes the Lean checker and its soundness proof.
 \end{description}
 
 \end{document}

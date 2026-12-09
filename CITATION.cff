@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you reference these upper bounds, certificates, or the Lean 4 Verified Checker, please cite as below."
+message: "If you reference this upper bound, its certificate, or the Lean 4 verified checker, please cite as below."
 title: "Certified Finite-Bin Upper Bounds via Prefix Descent and Integer-Square Cuts for Unrestricted Additive Two-Bases (Erdős Problem #791)"
 type: software
 version: "2.0-0.4450"
@@ -21,12 +21,6 @@ repository-code: "https://github.com/Baigker/erdos-791-additive-2-bases"
 url: "https://github.com/Baigker/erdos-791-additive-2-bases/releases/tag/v2.0-0.4450"
 references:
   - type: data
-    title: "9/20 certificate, 39 proof shards"
-    authors:
-      - family-names: "Li"
-        given-names: "Chengxi"
-    url: "https://github.com/Baigker/erdos-791-additive-2-bases/releases/download/v2.0-0.4450/record_4500.tar"
-  - type: data
     title: "89/200 certificate, 579 proof shards in ten ordered archive parts"
     authors:
       - family-names: "Li"
@@ -34,8 +28,9 @@ references:
     url: "https://github.com/Baigker/erdos-791-additive-2-bases/releases/tag/v2.0-0.4450"
 license: "MIT"
 abstract: >-
-  Certified upper bounds limsup R(k)/k^2 <= 89/200 = 0.4450 (liminf g(n)^2/n >= 200/89 > 2.2471, M=48)
-  and 9/20 = 0.4500 (liminf g(n)^2/n >= 20/9 > 2.2222, M=40) for unrestricted finite additive 2-bases
-  (Erdos Problem #791), improving Yu (2015, 0.4585) by 0.0135 and Alzahrani (2016, 0.45504) by 0.01004,
-  accompanied by a Lean 4.12.0 Verified Checker (88 theorems, Init only, zero sorry) and two independent
-  zero-floating-point Python checkers. Both Python checkers completed the 89/200 replay. The Lean replay for 89/200 stopped during shard 345 of 579. All three checkers completed the 9/20 replay.
+  For unrestricted finite additive 2-bases (Erdős Problem #791), the certificate establishes
+  limsup R(k)/k^2 <= 89/200 = 0.4450, equivalently liminf g(n)^2/n >= 200/89.
+  The proof combines prefix descent and exact integer-square cuts on a 48-bin grid.
+  Two independent exact-integer Python checkers verified all 579 proof shards.
+  The repository provides the certificate manifest, SHA-256 digests, replay instructions,
+  and a Lean 4.12.0 formalization of the reduction and the checker soundness theorem.
