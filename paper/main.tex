@@ -4,665 +4,428 @@
 \usepackage[margin=1in]{geometry}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem*{recordcor}{Certified bound}
+\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\sig}{\sigma}
-\newcommand{\bestM}{32}
-\newcommand{\bestnum}{227}
-\newcommand{\bestden}{500}
-\newcommand{\bestdec}{0.454}
-\newcommand{\leavesA}{439{,}964}
-\newcommand{\leavesB}{0}
-\newcommand{\leavesRLT}{156{,}772}
-\newcommand{\leavesC}{0}
-\newcommand{\splits}{596{,}735}
-\newcommand{\refsR}{85{,}889}
-\newcommand{\replaypypy}{1048.67}
-\title{Certified Finite-Bin Upper Bounds for Unrestricted Additive Two-Bases}
+\title{Certified Finite-Bin Upper Bounds via Prefix Descent and Integer-Square Cuts for Unrestricted Additive Two-Bases}
 \author{Chengxi Li}
 \date{December 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Let $R(k)$ be the greatest integer $N$ for which a set $A$ of $k$
 nonnegative integers represents every integer from $0$ through $N$ as a
 sum of two (not necessarily distinct) elements of $A$, and let $g(n)$ be
-the minimum cardinality of a finite additive $2$-basis for $[0,n]$
-(Rohrbach's problem; Erd\H{o}s Problem~\#791). We bound
-$\sigma=\limsup_{k\to\infty}R(k)/k^2$ by a continuous quadratic
-max--min optimization problem in finitely many cumulative bin masses.
-For $M=\bestM$ bins, an exact rational branch-and-bound certificate
-covering the entire continuous domain proves the explicit finite bound
-$R(k)\le\lfloor\frac{\bestnum}{\bestden}k^2+16(k+2)\rfloor$ for all
-$k\ge1$, and hence
+the minimum cardinality of an unrestricted finite additive $2$-basis for
+$[0,n]$ (Rohrbach's problem; Erd\H{o}s Problem~\#791). Building on our
+finite-bin cumulative-mass reduction, we introduce two structural
+upgrades: (i) a constructive \emph{Prefix Descent Theorem} over pure
+natural numbers that enforces the near-extremal prefix floor
+$F_s^2 \ge \frac{999}{1000}\frac{s}{M}$ without real-analytic
+compactness, shrinking the continuous $M$-bin root box volume by factors
+of $2.5\times 10^4$ ($M=40$) and $6.2\times 10^5$ ($M=48$); and (ii)
+sparse exact integer-square cuts (\emph{Type-Z}) embedded directly
+inside McCormick product leaves without dense rational matrix
+factorizations. Certifying the resulting monotone branch-and-bound
+covers in exact integer arithmetic yields
 \[
- \limsup_{k\to\infty}\frac{R(k)}{k^2}\le\frac{\bestnum}{\bestden}=\bestdec,
+ \limsup_{k\to\infty}\frac{R(k)}{k^2}\le\frac{89}{200}=0.4450,
  \qquad
- \liminf_{n\to\infty}\frac{g(n)^2}{n}\ge\frac{\bestden}{\bestnum}
- \approx 2.202643.
+ \liminf_{n\to\infty}\frac{g(n)^2}{n}\ge\frac{200}{89}\approx 2.247191
+ \qquad (M=48),
 \]
-This improves the upper bounds reported by Yu (2015) and Alzahrani (2016).
-The Lean~4 kernel verifies the finite-bin counting inequality and derives the
-finite and asymptotic bounds from the explicit grid hypothesis. Two Python
-programs and a Lean program independently check the certificate for that
-hypothesis in exact arithmetic. We also give feasible distributions and
-rank-one mixtures that bound the accuracy of the finite-grid relaxations.
+together with a compact intermediate certificate achieving
+$\sig\le 9/20=0.4500$ ($c\ge 20/9\approx 2.222222$, $M=40$). The
+headline bound $89/200$ improves Yu's peer-reviewed journal record
+$0.4585$ (2015) by $27/2000=0.0135$ and Alzahrani's thesis bound
+$0.45504$ (2016) by $251/25000=0.01004$. Both the Prefix Descent
+Theorem and the full soundness of the exact integer certificate checker
+(root box, monotone splitting, interval leaves, and McCormick leaves
+with exact integer squares) are formally proved inside the Lean~4.12.0
+kernel (\texttt{Init} only, $88$ theorems, zero \texttt{sorry}, zero
+\texttt{native\_decide}). The $9/20$ certificate passes full replay on
+two independent zero-float Python checkers and the compiled Lean~4
+verified checker; the $89/200$ certificate ($2.93\times 10^6$ splits,
+$19.4$\,GB across $579$ shards) passes complete zero-float replay on
+both independent Python checkers with identical node counts.
 
 \medskip
 \noindent\textbf{MSC 2020:} 11B13, 11B34, 90C26.\\
-\noindent\textbf{Keywords:} finite additive $2$-basis, Rohrbach's problem,
-Erd\H{o}s Problem~\#791, postage stamp problem, branch-and-bound,
-exact rational certificate, Lean~4.
+\noindent\textbf{Keywords:} finite additive $2$-basis, Rohrbach's
+problem, Erd\H{o}s Problem~\#791, prefix descent, branch-and-bound,
+McCormick relaxation, exact integer certificate, Lean~4 verified checker.
 \end{abstract}
 
-\section{The problem and prior bounds}
-For a finite set $A\subset\mathbb{Z}_{\ge0}$ of cardinality $|A|=k$, we
-say that $A$ is an (unrestricted) \emph{finite additive $2$-basis} for
-$[0,N]$ if $\{0,1,\ldots,N\}\subseteq A+A=\{a+a':a,a'\in A\}$. Let
-$R(k)$ denote the maximum such $N$ over all $k$-element sets
-$A\subset\mathbb{Z}_{\ge0}$, and equivalently let $g(n)$ be the least
-cardinality of a finite additive $2$-basis for $[0,n]$. We study the
-asymptotic constants
+\section{The problem and record progression}
+A finite set $A\subset\mathbb{Z}_{\ge 0}$ of cardinality $|A|=k$ is an
+(unrestricted) \emph{finite additive $2$-basis} for $[0,N]$ if
+$\{0,1,\ldots,N\}\subseteq A+A=\{a+a':a,a'\in A\}$. Write $R(k)$ for
+the largest such $N$ over all $k$-element sets $A\subset\mathbb{Z}_{\ge0}$,
+and write $g(n)$ for the least cardinality of a finite additive
+$2$-basis for $[0,n]$. We study the asymptotic constants
 \[
- \sig=\limsup_{k\to\infty}\frac{R(k)}{k^2},
+ \sig := \limsup_{k\to\infty}\frac{R(k)}{k^2},
  \qquad
- \kappa=\liminf_{n\to\infty}\frac{g(n)^2}{n}=\frac{1}{\sig}.
+ c := \liminf_{n\to\infty}\frac{g(n)^2}{n} = \frac{1}{\sig}
 \]
-Counting unordered pairs gives $\sig\le 1/2$. Counting positive denominations
-separately from zero shifts $k$ by one and leaves the asymptotic constants
-unchanged. Our result improves one bound in the estimation problem recorded
-as Erd\H{o}s Problem~\#791 \cite{erdos791}. The exact asymptotic constant
-remains open.
+(Rohrbach's problem; Erd\H{o}s Problem~\#791 \cite{erdos791}). Unordered
+pair counting gives $\sig\le 1/2$ ($c\ge 2$), while the sharpest known
+lower bound is $\liminf R(k)/k^2 \ge 85/294 \approx 0.289116$
+($c\le 3.4588$) due to Kohonen \cite{kohonen}.
 
-Rohrbach \cite{rohrbach} proved $\sig<1/2$. Further upper bounds were given
-by Moser \cite{moser}, Klotz \cite{klotz}, G\"unt\"urk and Nathanson
-\cite{gn}, Yu \cite{yu2009} and Habsieger \cite{habsieger}. We compare
-unrestricted bases throughout. On the construction side, Kohonen
-\cite{kohonen} proved $\liminf R(k)/k^2\ge 85/294$.
+For nearly nine decades, upper bounds on $\sig$ progressed through
+Fourier-analytic exponential-sum estimates initiated by Moser
+\cite{rohrbach,moser,klotz,gn,yu2009,habsieger,yu,alz}. We emphasize
+that \emph{restricted} $2$-bases (imposing $A\subseteq[0,n/2]$) form a
+distinct problem: Yu \cite{yu2009} proved $\sig_{\mathrm{res}}\le
+0.419822$ ($c_{\mathrm{res}}\ge 2.382$) for restricted bases, whereas
+his unrestricted bound in the same paper was $0.46972$. For
+unrestricted finite additive $2$-bases, the prior peer-reviewed journal
+record was $\sig\le 0.4585$ ($c\ge 2.1810$) by Yu \cite{yu}, and the
+sharpest prior bound in the literature was Alzahrani's 2016 master's
+thesis \cite{alz} ($0.45504$ in the abstract; $0.4550452314$ on p.~21).
+
+Inspired by binned branch-and-bound methods for autoconvolution
+inequalities \cite{cs2017,white2022}, our earlier release
+(\texttt{v1.0}) replaced Fourier sums with a monotone cumulative-mass
+finite-bin reduction on $M=32$ bins, proving the explicit finite-$k$
+bound $R(k)\le\lfloor\frac{227}{500}k^2+16(k+2)\rfloor$ and hence
+$\sig\le 227/500 = 0.4540$ ($c\ge 500/227\approx 2.20264$). In this
+work (\texttt{v2.0}), combining a constructive Prefix Descent Theorem
+with exact integer-square cuts inside branch-and-bound yields two
+substantial further improvements: $\sig\le 9/20 = 0.4500$ on $M=40$
+bins and $\sig\le 89/200 = 0.4450$ on $M=48$ bins.
 
 \begin{center}
-\begin{tabular}{ll}
+\scriptsize
+\begin{tabular}{llcc}
 \toprule
-Source & Upper bound on $\sig$\\
+Reference & Scope (unrestricted $2$-bases) & $\sig$ upper bound & $c=1/\sig$ lower bound\\
 \midrule
-Yu (2015), journal article \cite{yu} & $0.4585$\\
-Alzahrani (2016), master's thesis \cite{alz}, p.~21 & $0.4550452314$\\
-This work, exact certificate on 32 bins & $227/500=0.454$\\
+Trivial pair count & All $k\ge 1$ & $0.50000$ & $2.0000$\\
+Rohrbach (1937) \cite{rohrbach} & Peer-reviewed & $0.4992$ & $2.0016$\\
+Moser (1960) \cite{moser} & Peer-reviewed & $0.4903$ & $2.0394$\\
+Klotz (1969) \cite{klotz} & Peer-reviewed & $0.4802$ & $2.0825$\\
+G\"unt\"urk--Nathanson (2006) \cite{gn} & Peer-reviewed & $0.4789$ & $2.0881$\\
+Yu (2009) \cite{yu2009} & Peer-reviewed (unrestricted) & $0.46972$ & $2.1289$\\
+Habsieger (2014) \cite{habsieger} & Peer-reviewed & $0.46906$ & $2.1319$\\
+Yu (2015) \cite{yu} & Prior journal record & $0.45850$ & $2.1810$\\
+Alzahrani (2016) \cite{alz} & Master's thesis (abs.\ / p.~21) & $0.45504$ / $0.455045$ & $2.1976$\\
+This project, \texttt{v1.0} (2026) & $M=32$ exact certificate (all $k\ge 1$) & $227/500 = 0.45400$ & $2.2026$\\
+This work, \texttt{v2.0} ($M=40$) & Prefix descent, 3/3 Lean+Py replay & $9/20 = 0.45000$ & $2.2222$\\
+\textbf{This work, \texttt{v2.0} ($M=48$)} & \textbf{Prefix descent + integer squares} & $\mathbf{89/200 = 0.44500}$ & $\mathbf{200/89 \approx 2.2472}$\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Alzahrani's abstract reports $0.45504$. The improvements over the figures
-in Yu's article and the thesis abstract are $9/2000$ and $13/12500$,
-respectively. Against the value printed on p.~21 the improvement is
-$5{,}226{,}157/(5\times 10^9)$. Equivalently, $\kappa\ge500/227>2.20$.
-Related finite reductions for autoconvolution inequalities appear in
-Cloninger and Steinerberger \cite{cs2017} and White \cite{white2022}.
-
-\section{The finite reduction}
-Fix $M\ge2$, let $p=(p_0,\ldots,p_{M-1})$ range over the probability
-simplex and put $F_s=\sum_{i<s}p_i$. For $0\le a<b\le M$ put
-$d(a)=\max(0,a-1)$ and
+\section{Finite-bin reduction and the Pure-$\mathbb{N}$ Prefix Descent Theorem}
+Fix $M\ge 2$. For any integer bin-occupancy function $h:\mathbb{N}\to\mathbb{N}$,
+write $H_s := \sum_{i<s} h_i$ ($0\le s\le M$) and $k := H_M$. For
+$0\le a<b\le M$, let $d(a):=\max(0,a-1)$ and define the unnormalized
+quadratic window mass
 \[
- W_{a,b}(i,j)={\bf1}_{d(a)\le i+j<b},\qquad
- Q_{a,b}=\frac{M W_{a,b}}{2(b-a)},\qquad
- C_M=\max_p\min_{a<b}p^\top Q_{a,b}p.
+ W_M(a,b;h) := \sum_{i=0}^{M-1}\sum_{j=0}^{M-1}
+ \mathbf{1}_{d(a)\le i+j < b}\, h_i h_j
+ = S_b(H) - S_{d(a)}(H),
 \]
-The maximum exists by continuity on a compact simplex.
-\begin{theorem}\label{thm:bins}
-For every fixed $M\ge2$, one has $\sig\le C_M$.
+where $S_0(H):=0$ and $S_s(H):=\sum_{i=0}^{s-1}(H_{i+1}-H_i)H_{s-i}
+= \sum_{i=1}^s H_i H_{s+1-i} - \sum_{i=1}^{s-1} H_i H_{s-i}$.
+Given a finite list $A$ covering $[0,N]$ (written $\mathrm{Covers}(A,N)$)
+with $N>0$, assign each $x\in A$ to
+$\operatorname{bin}_{M,N}(x) := \min(\lfloor xM/N\rfloor, M-1)$ and let
+$h_i$ be the count of elements of $A$ mapped to bin $i$.
+
+\begin{theorem}[Finite-bin histogram inequality]\label{thm:hist}
+For every $M\ge 2$, $N>0$, list $A$ satisfying $\mathrm{Covers}(A,N)$,
+and $0\le a<b\le M$, the empirical occupancy $h$ of $A$ satisfies
+\[
+ 2(b-a)N \le M\bigl(W_M(a,b;h) + |A| + 2\bigr).
+\]
 \end{theorem}
 \begin{proof}
-Let $A\subset\mathbb{Z}_{\ge0}$ have size $k$ and cover $[0,N]$ with
-$N>0$. Assign $x\in A$ to bin
-$\operatorname{bin}(x)=\min(\lfloor xM/N\rfloor,M-1)$, and let
-$p_i=|A_i|/k$ be the normalized bin occupancies.
-Fix $0\le a<b\le M$. The integers in $[aN/M,bN/M)$ are all in $[0,N]$,
-and their number is
-\[
- \lceil bN/M\rceil-\lceil aN/M\rceil \ge \frac{(b-a)N}{M}-1.
-\]
-If $x+y\in[aN/M,bN/M)$ then $x+y<N$, so neither summand is clamped and
-their bin indices $i,j$ satisfy
-\[
- \frac{(i+j)N}{M}\le x+y<\frac{(i+j+2)N}{M}.
-\]
-Hence $i+j<b$ and $i+j+2>a$, so $d(a)\le i+j<b$. Each integer in
-$[aN/M,bN/M)$ has at least one unordered representation $\{x,y\}$ from
-$A$ whose bin indices satisfy $W_{a,b}(i,j)=1$. Doubling counts
-off-diagonal representations twice and diagonal representations twice,
-while $k^2 p^\top W_{a,b}p$ counts off-diagonal representations twice
-and diagonal representations once. The discrepancy is at most the
-number of diagonal pairs, which is at most $k$. Thus
-\[
- 2\left(\frac{(b-a)N}{M}-1\right)\le k^2 p^\top W_{a,b}p+k.
-\]
-Dividing by $2(b-a)/M$ gives
-\[
- N \le k^2 p^\top Q_{a,b}p+\frac{M(k+2)}{2(b-a)}.
-\]
-Minimizing over $a<b$ gives $R(k)\le C_Mk^2+\frac{M}{2}(k+2)$, and
-dividing by $k^2$ yields $\sig\le C_M$.
+The integers in $[aN/M,bN/M)$ all lie in $[0,N)$, and their count is
+$\lceil bN/M\rceil - \lceil aN/M\rceil \ge (b-a)N/M - 1$. If
+$x+y\in[aN/M,bN/M)$, then $x+y<N$, so neither summand is clamped and
+their bin indices $i,j$ obey $(i+j)N/M \le x+y < (i+j+2)N/M$, hence
+$d(a)\le i+j < b$. Each target integer has at least one unordered
+representation $\{x,y\}$ from $A$. Doubling counts every representation
+twice, whereas $W_M(a,b;h)$ counts off-diagonal pairs twice and
+diagonal pairs once; the discrepancy is at most $|A|$. Multiplying
+$2((b-a)N/M - 1) \le W_M(a,b;h) + |A|$ by $M$ completes the proof.
 \end{proof}
 
-As an endpoint regression, we also enumerated all $32{,}687$ pairs
-$(N,A)$ for $1\le N\le16$ and $0\in A\subseteq[0,N]\cap\mathbb Z$
-such that $[0,N]\cap\mathbb Z\subseteq A+A$. For each of the eight
-grids $M=2,3,4,5,8,11,16,32$, we counted physical ordered pairs and
-diagonal representations separately in each target interval. All
-$26{,}149{,}600$ interval checks satisfied both the bin outer bound and
-the finite inequality above. The enumeration is reproduced by
-\texttt{upper/finite\_bins\_audit.py}.
+In \texttt{v1.0}, we bounded $W_M(a,b;h)$ over \emph{all} histograms
+$h$, which only enforces the weak root lower bound
+$H_s^2 \ge \frac{2cs}{M} k^2$. In fact, any real $2$-basis whose
+prefix $A\cap [0,\frac{s}{M}N)$ is unusually sparse induces a strictly
+stronger smaller $2$-basis on that prefix. Choosing a rational factor
+$\gamma = p/q \in (0,1)$ turns this observation into a completely
+constructive, pure-$\mathbb{N}$ descent theorem that requires no real
+analysis or compactness.
 
-Let $S_0=0$. For $s\ge1$ summing complete antidiagonals gives
-\[
- S_s=\sum_{i=0}^{s-1}(F_{i+1}-F_i)F_{s-i}
-     =\sum_{i=1}^sF_iF_{s+1-i}-\sum_{i=1}^{s-1} F_iF_{s-i}.
-\]
-Then $p^\top W_{a,b}p=S_b-S_{d(a)}$. A candidate with $\min p^\top
-Qp\ge c$ satisfies $F_s^2\ge S_s\ge 2cs/M$. Also the interval
-$[2s,M)$ for $2s<M$ excludes every pair from $[0,s)^2$ in bin
-indices. Thus $1-F_s^2\ge 2c(M-2s)/M$. The root grid box
-$L_s/D\le F_s\le U_s/D$ rounds the resulting square roots outwards.
-The fixed endpoints are $F_0=0$ and $F_M=1$.
-
-\section{Exact local and global certification}
-\begin{theorem}\label{thm:cert}
-A global matrix certificate described below implies $\sig\le c$.
-A finite covering tree with certified leaves of the four indicated
-types also implies $\sig\le c$.
-\end{theorem}
-\begin{proof}
-Write $J={\bf1}{\bf1}^\top$. An admissible bracket is a nonnegative
-affine function of $F$ on the current monotone box. With rational
-corners $l,u$, the two brackets used for $s<t$ are
-\[
- F_t-F_s-\max(0,l_t-u_s),\qquad u_t-l_s-(F_t-F_s).
-\]
-After $F_s=\sum_{i<s}p_i$ and $1=\sum p_i$, any bracket equals
-$h^\top p$ for an explicit rational coefficient vector $h$.
-The product of two such brackets has symmetric matrix
-$(hg^\top+gh^\top)/2$; a single bracket has matrix
-$(h{\bf1}^\top+{\bf1}h^\top)/2$.
-
-\emph{Matrix certificate.}
-Choose nonnegative rational interval prices $\lambda$ summing to one
-and nonnegative prices for the allowed brackets and products, with
-corresponding matrix sum $H$. If a symmetric entrywise nonnegative
-$N$ satisfies $P=cJ-\sum\lambda_{a,b}Q_{a,b}-H-N\succeq0$, then
-$\min p^\top Qp\le\sum\lambda p^\top Qp\le c$ on that box.
-Indeed $p^\top Np\ge0$ and the priced brackets are nonnegative.
-At each elimination step the checker permutes a largest diagonal
-entry into the leading position. A positive pivot permits a rational
-Schur complement by completing a square. If its value is negative
-the matrix fails the test. With largest diagonal zero, positive
-semidefiniteness requires every remaining diagonal to vanish and
-every off-diagonal to vanish by the $2$-by-$2$ principal minors.
-Checking the entire residual block then settles this case. Induction
-proves the test. In generation one can round a real Gram factor to a
-rational matrix $B$, use $BB^\top$, and supply the remaining exact
-entrywise slack as $N$. Neither numerical eigenvalues nor solver
-termination certify an inequality.
-
-\emph{Tree cover.}
-An interior split at a grid value for $F_j$ yields two closed boxes.
-In the lower child, cap every earlier upper corner by the split value.
-In the upper child, raise every later lower corner to that value.
-Monotonicity proves that the children cover all admissible $F$,
-including equality at the cut. Both new corners remain monotone.
-The checker independently performs these projections and tests the
-corner inequalities at every node.
-
-\emph{Interval leaf (A).}
-Each $S_s$ increases in the coordinatewise order on monotone
-cumulative vectors. To see this, draw two independent uniforms on
-$[0,1]$, and in each coordinate take the first bin whose upper
-cumulative endpoint exceeds the draw. Increasing the cumulative
-vector weakly decreases both sampled bin indices almost surely.
-The probability that their sum is less than $s$ therefore increases.
-It equals $S_s$. An upper bound for $S_b-S_{d(a)}$ is consequently
-$S_b(u)-S_{d(a)}(l)$. If it is strictly below $2(b-a)c/M$, this
-leaf excludes the target. Multiplication by $D^2$ gives integer
-corner sums.
-
-\emph{Taylor leaf (B).}
-Take nonnegative integer prices $w_{a,b}$, define
-$q(F)=\sum w_{a,b}(S_b-S_{d(a)})$, and set
-$h=\sum w_{a,b}2(b-a)c/M$. Write $G=(l+u)/2$ and $r=(u-l)/2$.
-For a monomial $wF_iF_j$, expansion at $G$ gives an affine function
-plus $w(F_i-G_i)(F_j-G_j)$. The remainder is at most
-$|w|r_ir_j$ for $i\ne j$ and $\max(w,0)r_i^2$ for $i=j$.
-Collecting terms before bounding their remainders gives a valid
-affine majorant. Add any priced nonnegative linear brackets.
-Maximizing the resulting affine expression by coefficient signs
-over the coordinate box yields an upper bound for $q$. A strict
-value below $h$ excludes simultaneous satisfaction of all intervals.
-
-\emph{McCormick leaf (B2).}
-Add nonnegative multiples of permitted brackets and their products
-to $q$. Expand the result into constant, linear and quadratic
-monomials. Bound a positive coefficient of $F_iF_j$ at $u_i u_j$,
-a negative coefficient at $l_i l_j$, using $0\le l\le F\le u$.
-Price linear coefficients at their corresponding endpoints too.
-The strict comparison with $h$ again excludes the target. The
-candidate multipliers may come from a lifted LP with auxiliary
-variables $Y_{ij}$, but the checker expands the polynomials anew.
-In particular $F_M-F_0-1=0$ and its negative can each be used as
-a bracket in a product to link endpoint moments to the first moments.
-
-\emph{Local matrix leaf (C).}
-The first argument of this proof applies using this leaf's corners.
-Combining the leaf conclusions over the cover bounds every
-candidate reaching the root threshold by $c$. Every candidate
-outside the root was already below the threshold. Theorem~\ref{thm:bins}
-yields the assertion.
-\end{proof}
-
-\begin{recordcor}
-For every $k\ge1$ the finite range obeys
-\[
- R(k)\le\left\lfloor \frac{\bestnum}{\bestden}k^2
-               +\frac{\bestM}{2}(k+2)\right\rfloor.
-\]
-In particular $\sig\le\bestnum/\bestden=\bestdec$. Equivalently,
-if $g(n)$ is the least size of a two-basis for $[0,n]$, then
-$\liminf_{n\to\infty} g(n)^2/n\ge\bestden/\bestnum$.
-\end{recordcor}
-\begin{proof}
-For $M=\bestM$ the certificate specified in the reproduction section
-covers the root by \splits\ splits, \leavesA\ interval leaves, and
-\leavesRLT\ product leaves. Theorem~\ref{thm:cert} and its proof
-give $C_{\bestM}\le\bestnum/\bestden$. The finite error term in
-Theorem~\ref{thm:bins} gives the displayed bound since $R(k)$ is an
-integer. Apply it with $k=g(n)$ and $n\le R(k)$. As $n\to\infty$,
-$k\to\infty$ by the pair count, so $n/k^2\le\bestnum/\bestden+o(1)$.
-Taking reciprocals proves the last assertion. Conversely an
-asymptotic lower bound of this form for $g(n)$ applies to $n=R(k)$
-with $g(R(k))\le k$ and $R(k)\to\infty$.
-\end{proof}
-
-\subsection*{Refinement and local square cuts}
-Let $M=qm$ and split each coarse bin into $q$ consecutive fine bins.
-For coarse indices $g,h$ and residues $0\le r,s<q$, the fine indices
-are $qg+r,qh+s$. For every coarse interval $[a,b)$ the following
-entrywise identity holds:
-\begin{align*}
- W^{(m)}_{a,b}(g,h)-W^{(qm)}_{qa,qb}(qg+r,qh+s)
- &= {\bf1}_{g+h=b-1}{\bf1}_{r+s\ge q}\\
- &\quad+{\bf1}_{a>0}{\bf1}_{g+h=a-1}{\bf1}_{r+s<q-1}.
-\end{align*}
-Indeed the fine lower endpoint is $qa-1$ when $a>0$, and the fine
-upper endpoint is excluded at $qb$. For $g+h\le a-2$ the greatest
-fine sum is at most $qa-2$. For $g+h\ge b$ even the least fine
-sum reaches $qb$. The only discrepancies among the remaining
-coarse pairs are exactly the two indicated residue conditions.
-Multiplying by the fine atomic masses and summing gives
-$C_{qm}\le C_m$ since the normalizing factors agree. It also gives
-an explicit transfer rule for local prices. Coarse cumulative
-coordinates become the fine coordinates $F_{qj}$. Each surplus pair
-is a nonnegative product of fine masses. Writing
-$p_i=(p_i-g_i)+g_i$ with $g_i=\max(0,l_{i+1}-u_i)$ expresses it in
-terms of permitted brackets, nonnegative linear terms and a
-nonnegative constant. The fine-grid leaf is independently checked
-after quantization. At a decreased threshold previously proved
-leaves must each be rechecked on the new root geometry.
-
-For a nonuniform partition choose $0=t_0<t_1<\cdots<t_h=M$.
-Block $g$ contains the fine atom indices from $t_g$ to $t_{g+1}-1$.
-The least and greatest sums of atoms from blocks $g,j$ are
-$e=t_g+t_j$ and $f=t_{g+1}+t_{j+1}-2$, respectively. For every
-$i$ in $g$ and $v$ in $j$, put $d=d(a)$. The block outer bound and
-its two exact corrections obey
-\[
- \bigl({\bf1}_{e<b}-{\bf1}_{f<d}\bigr)
- - {\bf1}_{d\le i+v<b}
- = {\bf1}_{e<b\le i+v}+{\bf1}_{i+v<d\le f}.
-\]
-This follows by subtracting the two prefix indicators at $b$ and
-$d$, using $e\le i+v\le f$. The right side is nonnegative.
-A projected model can thus use just the $h$ block masses for all
-fine intervals. Its proof on a fine box restores the two correction
-terms as nonnegative atomic products before running the fine-grid
-checker. A projected feasible mass distribution can obstruct that
-particular outer model without establishing feasibility of the
-fine-grid problem.
-
-\begin{lemma}[Distribution of pair capacities]
-Put $z_h=\sum_{i+j=h}p_i p_j$ for $0\le h<M$, and let $\eta\ge0$.
-The interval inequalities $\sum_{h=d(a)}^{b-1}z_h\ge(b-a)\eta$ hold
-for every $0\le a<b\le M$ if and only if the capacity $z_h$ can
-be distributed to target bins $h$ and $h+1$ so that each target
-bin $0,\ldots,M-1$ receives at least $\eta$. Excess capacity may be
-discarded.
-\end{lemma}
-\begin{proof}
-Necessity follows by summing the target demands on one interval.
-For sufficiency, build a flow network from the source to each
-capacity node $h$ with capacity $z_h$, then to its admissible
-target bins with unbounded capacity, and finally to the sink with
-capacity $\eta$ per target. By the minimum-cut theorem a flow of value
-$M\eta$ exists precisely when, for each subset $B$ of targets, the total
-capacity of its neighbours is at least $\eta|B|$. To see this, put
-the targets of $B$ on the sink side of the cut. Their neighbours
-must also lie on that side for a finite cut. The cheapest cut
-with these target sides costs their total neighbouring capacity
-plus $\eta(M-|B|)$. The consecutive components $[a,b)$ of $B$ have
-disjoint capacity neighbourhoods $[d(a),b)$. Summing the given
-interval inequalities proves the required cut condition.
-\end{proof}
-
-For nonnegative target prices $v_0,\ldots,v_{M-1}$ put $v_M=0$.
-At each positive price level take the consecutive components of its
-superlevel set. Price each component by the increment in level.
-The total coefficient charged to fine capacity $z_h$ is exactly
-$\max(v_h,v_{h+1})$, by integration over levels. The weighted total
-interval length is $\sum_r v_r$. In the nonuniform projected model
-a block pair whose least and greatest index sums are $e,f$ can supply
-any target from $e$ through $f+1$ that lies in $[0,M)$. Allocation
-therefore charges that pair the largest admissible target price
-(or zero if there is none). For an individual fine pair in the
-block its charge is at most that block price. Their difference is
-an explicit nonnegative multiple of its fine atomic product.
-This gives another lift to ordinary fine-grid certificates using
-the same frozen interval and product vocabulary.
-
-Positive products can also be carried to a smaller box. Write two
-old brackets as $a'=a+\alpha$ and $b'=b+\beta$ in terms of the new
-brackets; tightening the box gives $\alpha,\beta\ge0$. Then
-$a'b'=ab+\beta a+\alpha b+\alpha\beta$. Retaining the product and
-the two linear terms drops a nonnegative constant from the priced
-polynomial. Scaling all old integral weights by $D$ makes the two
-new linear prices integral. The resulting polynomial has the same
-nonconstant coefficients as the old scaled polynomial, so its
-endpoint upper bound on a smaller coordinate box cannot increase.
-This also applies to a single bracket by dropping its constant
-increment. If the target or domain is changed, each retained leaf
-is checked with the resulting parameters.
-
-\begin{lemma}[The tail enters affinely]
-Put $h=\lceil M/2\rceil$. For each fine window $[a,b)$ define
-\[
- s_j=\max(0,\min(h,d(a)-j)),\qquad t_j=\max(0,\min(h,b-j)).
-\]
-Its mass satisfies
-\[
- p^\top W_{a,b}p=\sum_{i,j<h} W_{a,b}(i,j)p_i p_j
-           +2\sum_{j=h}^{M-1}p_j(F_{t_j}-F_{s_j}).
-\]
-Consequently, for fixed head masses $p_0,\ldots,p_{h-1}$, optimizing
-the minimum of the normalized interval expressions over the remaining
-masses is a linear program.
-\end{lemma}
-\begin{proof}
-Two tail indices sum to at least $2h\ge M$ and cannot contribute.
-A chosen tail index $j$ admits exactly the head indices
-$s_j\le i<t_j$, whose mass is $F_{t_j}-F_{s_j}$. Counting both
-orders gives the formula. For a fixed head the first term is a
-constant and the coefficient of every tail mass is fixed.
-Maximizing one scalar bounded above by each of these affine expressions,
-subject to the tail simplex and any given cumulative box bounds,
-is the asserted linear program.
-\end{proof}
-This identity allows branching just on head coordinates. For an
-interval mass $A\in[l,u]$ in the head and an atom $p_j\in[g,G]$ in
-the tail, two affine majorants of $p_j A$ are $up_j+gA-gu$ and
-$lp_j+GA-Gl$. The differences are $(p_j-g)(u-A)$ and
-$(G-p_j)(A-l)$, respectively. Pricing either difference yields an
-ordinary product leaf. A generator can retain lifted head--head
-products and replace only the cross terms by these majorants. All
-tail atoms remain shared among the interval constraints.
-
-There is also a linear-size description of all the fine windows.
-Write $r=2c/M$, $B_b=S_b$ and $E_a=S_{\max(0,a-1)}$.
-The inequalities $B_b-E_a\ge(b-a)r$ for $a<b$ are equivalent to
-$B_b-br\ge z_{b-1}$, where $z_0=0$ and for $1\le a<M$ one imposes
-$z_a\ge z_{a-1}$ and $z_a\ge E_a-ar$. In one direction choose
-$z_a=\max_{0\le i\le a}(E_i-ir)$. In the other, induction shows
-that every feasible $z_a$ dominates this maximum. The same argument
-applies when $B$ is an outer upper cumulative sum and $E$ is a
-separately computed lower cumulative sum. In the LP dual, a unit
-injected at index $a$ travels forward and can be withdrawn at a
-sink $b>a$. Each such path is the price of the original interval
-$[a,b)$. Matching supplies backwards to still unmatched later sinks
-recovers the interval weights. Quantized weights are checked in the
-original interval system.
-
-For a twofold refinement write $e_i=p_{2i}$, $o_i=p_{2i+1}$ and
-$q_i=e_i+o_i$. The difference between the coarse window mass at
-$[a,b)$ and the fine window mass at $[2a,2b)$ is exactly
-\[
- {\bf1}_{a>0}\sum_{i+j=a-1} e_i e_j+\sum_{i+j=b-1}o_i o_j.
-\]
-Indeed a coarse pair of index sum $k$ produces fine index sums
-$2k,2k+1,2k+2$. At the lower edge only two even subindices fall
-outside the fine window, and at the upper edge only two odd
-subindices do. All interior pairs agree. For nonnegative window
-weights, suppose all lower-edge prices on the sums of a group $G$
-are at least $A>0$ and all upper-edge prices at least $B>0$. Its
-contribution to this difference is at least
-$A e(G)^2+B o(G)^2\ge AB q(G)^2/(A+B)$ by completing a square.
-Disjoint groups may be summed. This scalar correction depends on
-the actual endpoint prices.
-
-For integral $u_1,\ldots,u_M$ and $d>0$, set
-$t_i=d^{-1}\sum_{s>i}u_s$. The square of $d^{-1}\sum_s u_s F_s$
-has matrix $tt^\top$ in mass coordinates. Negative
-eigendirections of a trial covariance matrix only suggest such
-integers. Nonnegative prices on the resulting squares yield a
-rational Gram sum. Intervals, brackets and products can then be
-repriced until the residual outside that Gram sum is entrywise
-nonnegative. A matrix checker can reconstruct the residual and test its positive semidefiniteness by exact elimination.
-
-\subsection*{Truncation and rescaling of prefixes}
-Write $H_j(p)=\min_{a<b}p^\top Q^{(j)}_{a,b}p$. Set $C_1=1/2$,
-which agrees with the one-bin formula. Fix $s=rd\le M$. For a
-distribution $p$ with $F_s>0$, form $q$ in $d$ bins by grouping the
-first $s$ atoms in consecutive groups of $r$ and dividing by $F_s$.
-Then
-\begin{equation}\label{eq:prefixrescale}
- H_M(p)\le \frac{M}{s}F_s^2 H_d(q)\le \frac{M}{s}F_s^2 C_d .
+Fix integers $M\ge 2$, $\mathrm{num},\mathrm{den}>0$, and $0<p<q$.
+Define the restricted grid hypothesis
+$\mathrm{ExtGridUpper}(M,\mathrm{num},\mathrm{den},p,q)$ to assert
+that every $h:\mathbb{N}\to\mathbb{N}$ satisfying the prefix floor
+\begin{equation}\label{eq:prefixfloor}
+ q\,M\,H_s^2 \ge p\,s\,k^2 \qquad (\forall\, 1\le s < M)
 \end{equation}
-Indeed, the window $[ra,rb)$ receives pairs only from the first $s$
-atoms. If a fine pair contributes, the two group indices sum to a
-value in $[\max(0,a-1),b)$. This follows from the two endpoint
-calculations in the refinement identity above. Its fine window mass
-is at most $F_s^2$ times its grouped window mass. The ratio of the
-fine and grouped normalizations is $M/(rd)$. Minimize over the
-grouped intervals, which are a subset of the fine target intervals
-after scaling. If $F_s=0$, the first target window already has zero
-mass. In particular a certified upper bound $u_d$ for $C_d$ gives
-$F_s^2\ge sc/(M u_d)$ on every box admitting $H_M\ge c$.
+admits indices $0\le a<b\le M$ with
+\begin{equation}\label{eq:gridcap}
+ \mathrm{den}\cdot M\cdot W_M(a,b;h) \le 2(b-a)\cdot\mathrm{num}\cdot k^2.
+\end{equation}
 
-The prefix implication can be encoded by ordinary fine-grid leaves. Fix a
-slab $F_s\le t$ with $s=rd$, $d\ge2$. Group its first $s$ atoms as
-above, and add the missing mass $t-F_s$ to the last of the $d$ groups.
-After division by $t$, the new cumulative coordinates are
-$F_{ri}/t$ for $i<d$, and $1$ at $i=d$. Before division, padding
-adds exactly $2F_r(t-F_s)$ to a grouped window ending at $d$ and
-zero to any other window. Indeed, the only eligible pair using a
-last-bin atom has its other index zero, and it occurs in both orders.
-Fine-to-grouped carry corrections were computed above. Each
-correction and the padding term is a sum of nonnegative products.
-
-Suppose a donor tree proves $C_d\le c_0<c(s/M)/t^2$. Choose the
-fine grid so that every donor grid coordinate multiplied by $t$
-is on the fine lattice. Enforce the scaled donor lower corner for
-coordinate $i$ by an interval leaf $[0,ri)$ on the discarded slab:
-its mass is at most $F_{ri}^2$. Enforce an upper corner for $2i<d$
-using $[2ri,s)$, whose mass is at most $t^2-F_{ri}^2$.
-The outward donor rounding and the strict inequality for $c_0$
-give strict refutations even at the shared cut. Within the remaining
-box follow each donor split on coordinate $ri$. Its A leaves lift by
-the same prefix containment at both ends. For a B2 leaf multiply the
-donor polynomial by $t^2$. Each old bracket multiplied by $t$ equals
-a fine bracket plus a nonnegative constant. If its right endpoint
-was $d$, the lower bracket becomes an upper bracket on the left
-endpoint and conversely, since the padded end is fixed. The
-brackets with endpoints $0,d$ vanish. Expanding the priced products
-gives permitted linear and product terms. Dropping nonnegative
-constant terms can only decrease the polynomial. The scaled donor
-upper endpoint bound is therefore a valid upper bound after
-restriction. The resulting fine-grid weights are cleared of
-denominators and checked on their actual fine boxes.
-
-There is a related restriction for an extremizing sequence of
-actual bases. For fixed $0<x<1$, retain the $h$ elements strictly
-below $xN$. They represent all integers through $\lceil xN\rceil-1$,
-so $R(h)\ge\lceil xN\rceil-1$. Take a sequence with $N/k^2\to\sig$.
-Here $\sig>0$ since the $2v$ elements $0,\ldots,v-1,v,2v,\ldots,v^2$
-cover $0,\ldots,v^2$. The pair count implies $h\to\infty$.
-For every $\epsilon>0$, eventually $R(h)\le(\sig+\epsilon)h^2$,
-and therefore $\liminf(h/k)^2\ge x\sig/(\sig+\epsilon)$.
-Letting $\epsilon$ decrease to zero shows that every limiting
-bin vector of such a sequence satisfies $F_s\ge\sqrt{s/M}$.
-The full-domain record reported in this paper uses the original
-root bounds in Theorem~\ref{thm:cert}, which preserves the explicit
-finite-$k$ inequality in the Certified bound above.
-
-\begin{lemma}[Iteration of a prefix density increase]
-For $m\ge2$ and $0<\gamma<1$, let $B$ bound $H_m$ on all
-probability vectors for which $F_s^2\ge\gamma s/m$ at every
-$1\le s<m$. For each integer $h\ge1$ one has
+\begin{theorem}[Pure-$\mathbb{N}$ Prefix Descent Theorem]\label{thm:descent}
+Assume $\mathrm{ExtGridUpper}(M,\mathrm{num},\mathrm{den},p,q)$ with
+$M\ge 2$, $\mathrm{num},\mathrm{den}>0$, and $0<p<q$. Then for every
+integer $\varepsilon_q \ge 1$, there exists an explicit integer $K$ such
+that for every list $A$ with $|A|\ge K$ and every $N\in\mathbb{N}$
+satisfying $\mathrm{Covers}(A,N)$,
 \[
- C_{m^h}\le\max\{B,\gamma^h/2\}.
+ \mathrm{den}\cdot\varepsilon_q\cdot N \le (\mathrm{num}\cdot\varepsilon_q + \mathrm{den})\,|A|^2.
 \]
-\end{lemma}
+Consequently $\sig \le \mathrm{num}/\mathrm{den}$ and
+$c \ge \mathrm{den}/\mathrm{num}$.
+\end{theorem}
 \begin{proof}
-Suppose a vector at level $m^j$ has value $v>B$. Coarsen to $m$
-bins of width $m^{j-1}$. Formula~\eqref{eq:prefixrescale} with
-the entire prefix shows that the grouped value is at least $v$.
-There is consequently an $s<m$ whose grouped prefix has squared
-mass $f^2<\gamma s/m$. The initial $s m^{j-1}$ atoms have this
-same total mass, and $f>0$ since $v>0$. Divide them into
-$m^{j-1}$ consecutive groups of $s$ atoms and normalize by $f$.
-Applying~\eqref{eq:prefixrescale} again gives a vector at level
-$m^{j-1}$ with value at least $v(s/m)/f^2>v/\gamma$.
-Starting above $\max\{B,\gamma^h/2\}$ allows all $h$ steps,
-producing a value greater than $1/2$ at level one. This contradicts
-the one-bin formula. The argument applies with $B\ge0$, as the
-restricted set contains a probability vector and $H_m\ge0$.
+First, any list $A$ with $\mathrm{Covers}(A,N)$ and $k=|A|\ge 1$ has
+$N+1 \le \binom{k+1}{2} \le k^2$, so $N < k^2$ unconditionally.
+
+Second, fix $N>0$ and $1\le s<M$, and set
+$B := \{x\in A : xM < sN\}$ and $N' := \lceil sN/M\rceil - 1$. Because
+$s<M$ and $N>0$, $\operatorname{bin}_{M,N}(x) < s \iff xM < sN$, so
+$|B| = H_s$. For every $t\le N'$, we have $t+1\le\lceil sN/M\rceil$,
+which gives $tM < sN < MN$ and thus $t<N$. Representing $t=x+y$ with
+$x,y\in A$, nonnegativity forces $xM\le tM<sN$ and $yM\le tM<sN$, so
+$x,y\in B$. Hence $\mathrm{Covers}(B,N')$ holds (and $|B|\ge 1$). Also
+$M(N'+1)\ge sN$, so $MN' \ge sN - M$.
+
+Third, put $d:=q-p\ge 1$. Whenever $N\ge 2qM$, we have both
+$2MN' \ge 2(sN-M) \ge 2N-2M \ge N$ and
+$2qMN' \ge 2q(sN-M) \ge (2q-d)sN = (p+q)sN$. If the prefix $s$ violates
+\eqref{eq:prefixfloor}, i.e.\ $qM|B|^2 < psk^2$, multiplying by $pk^2$
+yields $2pqMN'k^2 \ge p(p+q)sNk^2 > (p+q)qMN|B|^2$; cancelling $qM>0$
+gives the exact integer ratio amplification
+\begin{equation}\label{eq:amp}
+ 2p\cdot N' k^2 > (p+q)\cdot N |B|^2.
+\end{equation}
+
+Finally, since $p+q > 2p \ge 2$, choose $T\in\mathbb{N}$ such that
+$(p+q)^T\mathrm{num} \ge (2p)^T\mathrm{den}$. Set
+$K_1 := \max(2,\varepsilon_q M)$, $N_{\min} := \max(2qM, K_1^2)$,
+$N_{\mathrm{start}} := (2M)^T N_{\min}$, and pick $K$ so that
+$\mathrm{num}\,K^2 \ge \mathrm{den}\,N_{\mathrm{start}}$. Suppose for
+contradiction that $|A_0|\ge K$, $\mathrm{Covers}(A_0,N_0)$, and
+$\mathrm{den}\,\varepsilon_q N_0 > (\mathrm{num}\,\varepsilon_q+\mathrm{den})|A_0|^2$.
+Then $N_0 \ge N_{\mathrm{start}}$. By induction on $j=0,\ldots,T$, we
+construct $(A_j,N_j)$ with $\mathrm{Covers}(A_j,N_j)$,
+$N_j \ge (2M)^{T-j}N_{\min} \ge N_{\min}$, and
+\[
+ (2p)^j\,\mathrm{den}\,\varepsilon_q N_j > (p+q)^j(\mathrm{num}\,\varepsilon_q+\mathrm{den})|A_j|^2.
+\]
+At any $j<T$, $|A_j|^2 > N_j \ge K_1^2$ gives $|A_j|\ge K_1$. If the
+histogram of $A_j$ satisfied \eqref{eq:prefixfloor} for all $1\le s<M$,
+then \eqref{eq:gridcap} combined with Theorem~\ref{thm:hist} and
+$K_1\ge\max(2,\varepsilon_q M)$ would yield
+$\mathrm{den}\,\varepsilon_q N_j \le (\mathrm{num}\,\varepsilon_q+\mathrm{den})|A_j|^2$,
+contradicting $(p+q)^j\ge(2p)^j$. Hence some prefix violates
+\eqref{eq:prefixfloor}, and \eqref{eq:amp} produces $(A_{j+1},N_{j+1})$
+preserving all invariants. At $j=T$, we obtain
+$(2p)^T\mathrm{den}\,N_T > (p+q)^T\mathrm{num}|A_T|^2 \ge (2p)^T\mathrm{den}|A_T|^2$,
+so $N_T > |A_T|^2$, contradicting $N_T < |A_T|^2$.
 \end{proof}
 
-\section{Feasible obstructions and computational evidence}
-Correctly normalized simplex vectors test the reverse direction of a
-purported bound on $C_M$. For example, the following integer masses
-sum to $10^9$ at $M=12$:
-\[
- (307802629,104815341,179908157,7783481,195403759,0,0,
- 197733639,0,6552994,0,0).
-\]
-Integer convolution and the minimum of the $78$ interval ratios give
-$477802000373923857/10^{18}>19/40$, attained at $(a,b)=(0,2)$.
-The same exact computation yields feasible lower bounds on $C_M$
-exceeding $0.4661$ ($M=20$), $0.4543$ ($M=28$), $0.45108$ ($M=32$),
-$0.4464$ ($M=40$), $0.4360$ ($M=64$), and $0.4190$ ($M=256$). In
-particular, our certified bound $227/500=0.454$ sits within $0.00292$
-of the optimum $C_{32}$. In particular, this 32-bin relaxation cannot certify $0.450$. These statements concern the finite-bin relaxation; a
-vector of bin masses alone yields no additive basis.
+We set $p=999$, $q=1000$ ($\gamma=0.999$). On lattice denominator
+$D=65{,}536$, this sacrifices at most $32$ lattice ticks per coordinate
+relative to $\gamma=1$ while shrinking the continuous root box volume
+by $25{,}489\times$ at $M=40$ ($c=9/20$) and $620{,}545\times$ at
+$M=48$ ($c=89/200$) relative to the unconstrained root box of
+\texttt{v1.0}.
 
-There is a second obstruction concerning global convex relaxations.
-Let $p^{(r)}$ satisfy the root box, and let $\theta_r\ge0$ sum to
-one. Then $X=\sum_r\theta_r p^{(r)}p^{(r)\top}$ is positive
-semidefinite, entrywise nonnegative, and has total mass one.
-All homogeneous inequalities from nonnegative brackets or their
-products hold after averaging. A lower bound on every
-$\langle Q_{a,b},X\rangle$ therefore lower-bounds the optimum of
-this global second-moment doubly-nonnegative (DNN) relaxation. Our
-archived inward-rounded mixtures are checked against the exact squared
-root inequalities component by component and obstruct the global
-second-moment relaxation above $0.4585$ across tested grids through
-$M=128$. A mixture can satisfy the interval thresholds even when its
-components do not; localizing support via branch-and-bound disjunctions
-breaks this barrier.
+\section{Exact integer verification with sparse square cuts (Type-Z)}
+Fix $M\ge 2$, $D>0$, target $c=\mathrm{num}/\mathrm{den}>0$, and
+$(p,q)=(999,1000)$. A monotone integer box $(L,U)$ consists of
+$L,U\in\mathbb{Z}^{M+1}$ satisfying $0=L_0\le\cdots\le L_M=D$,
+$0=U_0\le\cdots\le U_M=D$, and $L_s\le U_s$. In homogeneous integer
+coordinates $X_s := D\,H_s$ (with $X_0=0$, $X_M=kD$), a histogram $h$
+lies in $(L,U)$ if $k L_s \le X_s \le k U_s$ for all $0\le s\le M$.
 
-\section{Verification, Lean~4 formalization, and reproduction}
-The release certificate selects $M=\bestM$, $D=65{,}536$, and
-$c=\bestnum/\bestden$ (decimal $\bestdec$). All verification commands
-operate solely on the manifest and its gzipped JSONL shard without
-running the search code or any external linear/conic solver.
+\begin{theorem}[Verified checker soundness]\label{thm:checker}
+Suppose a root box $(L^{(0)},U^{(0)})$ satisfies
+$q M (L^{(0)}_s)^2 \le p s D^2$ for $1\le s<M$,
+$\mathrm{den}\,M (U^{(0)}_s)^2 \ge (\mathrm{den}\,M - 2\,\mathrm{num}(M-2s))D^2$
+for $1\le s<M$ with $2s<M$, and $U^{(0)}_s=D$ for $2s\ge M$. Suppose a
+finite tree rooted at $(L^{(0)},U^{(0)})$ has only the following node
+types, each passing its exact integer check:
+\begin{enumerate}
+\item \emph{Monotone split (\texttt{S}):} for $0<j<M$ and $L_j<z<U_j$,
+left child $(L,U')$ with $U'_i=\min(z,U_i)$ ($i\le j$) and
+$U'_i=U_i$ ($i>j$), right child $(L',U)$ with $L'_i=\max(z,L_i)$
+($i\ge j$) and $L'_i=L_i$ ($i<j$).
+\item \emph{Interval leaf (\texttt{A}):} indices $0\le a<b\le M$ with
+$M\,\mathrm{den}\,(S_b(U)-S_{d(a)}(L)) < 2\,\mathrm{num}\,(b-a)D^2$.
+\item \emph{McCormick + integer-square leaf (\texttt{B2} / Type-Z):}
+nonnegative integer interval weights $w_{a,b}$, linear/product weights
+on box-valid brackets
+$b_{\mathrm{lo}}(i,j;X) = X_j-X_i-k\max(0,L_j-U_i)\ge 0$ and
+$b_{\mathrm{hi}}(i,j;X) = k(U_j-L_i)-(X_j-X_i)\ge 0$, a positive
+integer scale $\mathrm{scale}\ge 1$, and nonnegative integer-weighted
+signed squares $w_r\ge 0$ with $u^{(r)}\in\mathbb{Z}^{M+1}$ defining
+\begin{align*}
+ P(X) &:= \mathrm{scale}\!\left(\sum w_{a,b}\bigl(S_b(X)-S_{d(a)}(X)\bigr)
+ + \text{priced brackets \& products}\right)\\
+ &\quad + \sum_r w_r \left(\sum_{i=0}^M u^{(r)}_i X_i\right)^2.
+\end{align*}
+Expanding $P(X) = k^2 c_0 + k\sum_i c_i X_i + \sum_{i\le j} Q_{ij} X_i X_j$
+and replacing each positive coefficient's variables by $U$ and each
+negative coefficient's variables by $L$ gives an integer upper bound
+$\mathrm{total}$ obeying
+$M\,\mathrm{den}\cdot\mathrm{total} < 2\,\mathrm{num}\,D^2\,\mathrm{scale}\sum w_{a,b}(b-a)$.
+\end{enumerate}
+Then $\mathrm{ExtGridUpper}(M,\mathrm{num},\mathrm{den},999,1000)$
+holds, and by Theorem~\ref{thm:descent}, $\sig\le\mathrm{num}/\mathrm{den}$.
+\end{theorem}
+\begin{proof}
+Suppose $h$ satisfies \eqref{eq:prefixfloor} and violates
+\eqref{eq:gridcap} for all $a<b$. Then $k>0$. From \eqref{eq:prefixfloor}
+and $qM(L^{(0)}_s)^2\le psD^2$, cross-multiplication gives
+$(kL^{(0)}_s)^2\le (DH_s)^2$, hence $kL^{(0)}_s\le X_s$. For $2s<M$,
+every pair in $[0,s)^2$ has index sum at most $2s-2 < d(2s)$, so
+$W_M(2s,M;h)+H_s^2\le k^2$; combining with the violated window $(2s,M)$
+gives $X_s \le kU^{(0)}_s$. Thus $h$ lies in the root box.
 
-\subsection*{Exact certificate checkers}
-From the repository root, run:
-\begin{verbatim}
-sha256sum -c SHA256SUMS.txt
-python3 verify_upper_standalone.py results/UPPER_RECORD_CERTIFICATE.json
-python3 upper/independent_audit.py results/UPPER_RECORD_CERTIFICATE.json
-python3 upper/phase1_audit.py
-\end{verbatim}
-The standalone Python checker uses exact integer and rational arithmetic. It
-verifies the shard SHA-256 digest before streaming subtrees in
-preorder, enforces monotone corners on every box, and aborts on any
-missing shard, duplicate JSON key, disabled assertions, or non-strict
-leaf inequality. The second checker (\texttt{upper/independent\_audit.py})
-independently expands each window directly over ordered mass pairs
-$(F_{i+1}-F_i)(F_{j+1}-F_j)$ rather than cumulative prefix differences.
-The phase-one audit independently verifies the archived finite-grid primal
-vectors and second-moment mixtures.
+At any split \texttt{S}, $X_j\le kz$ or $X_j\ge kz$; monotonicity of
+$X$ forces $h$ into the left or right monotone-projected child. At a
+leaf \texttt{A}, coordinatewise monotonicity of $S_s$ on monotone
+vectors gives $D^2 W_M(a,b;h) = S_b(X)-S_{d(a)}(X) \le
+k^2(S_b(U)-S_{d(a)}(L))$, contradicting violation of $(a,b)$. At a leaf
+\texttt{B2}, every bracket, bracket product, and integer square
+$w_r(\sum_i u^{(r)}_i X_i)^2$ is nonnegative, so
+$\mathrm{scale}\cdot D^2\sum w_{a,b}W_M(a,b;h) \le P(X)$. Because
+$0\le kL_i\le X_i\le kU_i$, evaluating monomials by coefficient sign
+gives $P(X)\le k^2\,\mathrm{total}$, contradicting simultaneous
+violation of all intervals in the support. By induction on the tree,
+every $h$ satisfying \eqref{eq:prefixfloor} obeys \eqref{eq:gridcap}.
+\end{proof}
 
-\subsection*{Lean~4 formalization and independent Lean replay}
-The kernel proof in \texttt{lean/} imports \texttt{Init}. The replay uses the JSON parser
-included in Lean~4.12.0 and the system commands \texttt{gzip} and \texttt{sha256sum}.
-\begin{verbatim}
-cd lean
-lean -DwarningAsError=true UpperBoundTheorem.lean
-lean --run ReplayRecord.lean ../results/UPPER_RECORD_CERTIFICATE.json
-\end{verbatim}
-\begin{itemize}
-\item The kernel file proves the finite-bin counting inequality
-and identifies the quadratic window mass with the difference of two prefix
-pair counts. From the explicit hypothesis \texttt{GridUpper 32 227 500}
-it derives $500N\le 227|A|^2+8000(|A|+2)$ and the corresponding asymptotic
-bound in rational-$\varepsilon$ form. The kernel reports only the standard
-axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
-\item \texttt{lean/ReplayRecord.lean} is a third independent exact
-integer certificate checker implemented in Lean~4. Compiled to native
-code, it verifies the shard SHA-256 digest and replays the complete
-certificate, printing
-\texttt{227/500 verified: S=596735 A=439964 B2=156772 R=85889}.
-\end{itemize}
-\emph{Scope of formal verification.} The Lean kernel formally certifies
-the reduction from \texttt{GridUpper 32 227 500} to both the finite-$k$
-and asymptotic bounds. The executable Lean~4 replay independently
-verifies all certificate inequalities in exact integer arithmetic, while
-the soundness of the branch-and-bound leaf rules (Theorem~\ref{thm:cert})
-is established in Section~3 rather than as a Lean kernel proof term for
-\texttt{GridUpper 32 227 500}.
+\noindent\textbf{Why Type-Z squares break the local B2 bottleneck.}
+In \texttt{v1.0}, closing hard local boxes required dense $M\times M$
+rational PSD certificates (\texttt{Type-C}) checked by rational
+$LDL^\top$ elimination. Adding $1$--$5$ rank-$1$ integer squares
+$w_r(\sum_i u^{(r)}_i X_i)^2$ directly into the \texttt{B2} expansion
+captures the leading negative-eigenvalue cutting planes of the lifted
+covariance matrix $Y - FF^\top$ inside HiGHS with only five lines of
+pure-integer verification code, zero matrix factorizations, and a
+three-line nonnegativity proof in Lean~4. In our $M=40$ and $M=48$
+searches, over $72\%$ of new \texttt{B2} leaves utilized nonempty
+integer squares.
 
+\section{Primal obstructions, SDP limits, and search engineering}
+Exact rational simplex vectors lower-bound both $C_M$ and the
+prefix-restricted optimum $C_M^{\mathrm{ext}}$ (archived in
+\texttt{results/upper/primal.jsonl} and
+\texttt{prefix\_extremal\_obstructions.jsonl.gz}):
 \begin{center}
-\small
-\begin{tabular}{ll}
+\footnotesize
+\begin{tabular}{ccccccc}
 \toprule
-Quantity & Certified record setting / audit result\\
+Grid $M$ & $28$ & $32$ & $36$ & $40$ & $48$ & $64$\\
 \midrule
-Finite grid & $M=\bestM$ bins, lattice denominator $D=65{,}536$\\
-Certified upper bound & $\bestnum/\bestden = \bestdec$ ($\kappa\ge 500/227\approx 2.202643$)\\
-Branch splits / shard references & \splits\ / \refsR\\
-Leaves (A / B / B2 / C) & \leavesA\ / \leavesB\ / \leavesRLT\ / \leavesC\\
-Full replay (standalone, PyPy 7.3.15) & \replaypypy\ s (isolated directory)\\
-Full replay (mass-pair audit, mirror manifest) & $663.31$ s\\
-Full replay (Lean~4.12.0 native checker) & Verified (identical node counts)\\
-Finite-$N$ endpoint audit ($1\le N\le 16$) & $32{,}687$ bases, $26{,}149{,}600$ checks (0 failures)\\
-Search environment & C++20 (GCC 13.3) + HiGHS, $36$ threads, $\approx 8$ h\\
-Manifest SHA-256 & \texttt{b68f18678eb4963c75441f2d72253b32\ldots ea3c}\\
-Shard SHA-256 ($185{,}331{,}800$ bytes) & \texttt{846622ac8d56f808dae63c1c8263a04a\ldots f604}\\
+Unconstrained floor $C_M \ge$ & $0.454330$ & $0.451081$ & $0.448440$ & $0.446461$ & $0.442457$ & $0.436013$\\
+Extremal-prefix floor $C_M^{\mathrm{ext}} \ge$ & $0.454083$ & $0.450933$ & $0.447887$ & $0.444037$ & $0.440661$ & $0.435594$\\
 \bottomrule
 \end{tabular}
 \end{center}
+In particular, $M=32$ cannot prove $0.4500$ even with prefix descent,
+whereas $M=40$ has margin $+0.00596$ above $C_{40}^{\mathrm{ext}}$ for
+$9/20=0.4500$ and $M=48$ has margin $+0.00434$ above
+$C_{48}^{\mathrm{ext}}$ for $89/200=0.4450$. Meanwhile, $44$ archived
+exact rank-one convex mixtures (\texttt{upper/phase1\_audit.py}) prove
+that global degree-$2$ doubly-nonnegative (SDP) relaxations remain
+obstructed above $0.4585$ through $M=128$, confirming that local
+branch-and-bound disjunctions are indispensable.
 
-The search uses midpoint tests on actual rank-one distributions,
-aggregated Taylor prices and local lifted LPs. A target-conditioned
-LP may suggest a smaller interval for one coordinate; any such
-contraction is encoded by splitting at the suggested endpoint and
-attaching a certified refutation to the discarded slab, so floating-point
-numerics never exclude a point from the proof.
+The native C++20/HiGHS generator (\texttt{bnb\_solver\_v2}) incorporates
+three key optimizations: (1) incremental HiGHS model reuse across
+square-cut rounds and OBBT passes ($+61\%$ volume closure rate on hard
+$M=48$ boxes); (2) $128$-bit integer arithmetic (\texttt{\_\_int128\_t}) in
+search-time slack checks, verified externally by arbitrary-precision
+checkers; and (3) \emph{depth-$32$ subtree-parallel scheduling} once
+the remaining open volume on $M=48$ dropped below $1.5\%$, breaking a
+global depth-first stall on deep low-volume pockets and driving
+$32{,}215$ open boxes cleanly to $0$ over $81.4$\,h on $32$ physical
+CPU cores.
 
-\subsection*{Data and code availability}
-The archive is identified by version \texttt{v1.0-0.4540} and the hashes above. Its release location is
-\url{https://github.com/Baigker/erdos-791-additive-2-bases/releases/tag/v1.0-0.4540}.
-Download the gzipped tree named in the manifest and place it in
-\texttt{results/upper/} before running the checks. The archive includes the
-two Python checkers, the Lean sources and the finite-grid witnesses.
-AI tools assisted with development of the verification code and preparation
-of the exposition.
+\section{Lean~4 verified checker, verification accounting, and availability}
+All mathematical theorems in Sections~2 and~3 are formally proved in
+\texttt{lean/UpperBoundV2.lean} ($1{,}569$ lines, Lean~4.12.0,
+\texttt{import Init} only, zero Mathlib dependency):
+\begin{itemize}
+\item \texttt{prefix\_descent\_asymptotic} proves Theorem~\ref{thm:descent}.
+\item \texttt{root\_box\_sound}, \texttt{split\_sound},
+\texttt{leafA\_sound}, \texttt{leafB2\_sound} (including arbitrary
+integer \texttt{scale} $\ge 1$ and signed integer \texttt{squares}),
+\texttt{checkTree\_sound}, and \texttt{certified\_asymptotic} prove
+Theorem~\ref{thm:checker} directly for the executable boolean checkers.
+\item All $88$ top-level declarations contain zero \texttt{sorry} and
+zero \texttt{native\_decide}; \texttt{\#print axioms} reports only the
+three standard Lean axioms \texttt{propext}, \texttt{Classical.choice},
+and \texttt{Quot.sound}.
+\item \texttt{lean/calibration8/DirectKernel.lean} proves the
+complete $M=8$, $49/100$ calibration tree ($19$ splits, $5$ A leaves,
+$15$ B2 leaves including $7$ nonempty square leaves) as a closed,
+zero-hypothesis Lean kernel theorem (\texttt{actualCalibrationAsymptotic}).
+\item \texttt{lean/ReplayRecordV2.lean} imports \texttt{UpperBoundV2}
+and directly calls the kernel-proved \texttt{checkRoot},
+\texttt{checkSplit}, \texttt{checkLeafA}, and \texttt{checkLeafB2}
+functions with a strict integer-only duplicate-key-rejecting JSON
+parser and private-snapshot SHA-256 verification.
+\end{itemize}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Audit item & Milestone $9/20 = 0.4500$ ($M=40$) & Flagship $89/200 = 0.4450$ ($M=48$)\\
+\midrule
+Lattice / prefix parameter & $D=65{,}536$, $\gamma=999/1000$ & $D=65{,}536$, $\gamma=999/1000$\\
+Splits (\texttt{S}) / shard refs (\texttt{R}) & $453{,}153$ / $44{,}215$ & $2{,}927{,}362$ / $620{,}431$\\
+Leaves (\texttt{A} / \texttt{B2}) & $159{,}720$ / $293{,}434$ & $637{,}034$ / $2{,}290{,}329$\\
+Shards / compressed size & $39$ shards / $1.2$\,GB & $579$ shards / $19.4$\,GB\\
+Manifest SHA-256 (prefix) & \texttt{9302d830ca490938\ldots 8608} & \texttt{20f02a1eff25abfa\ldots fb04}\\
+\texttt{verify\_upper\_v2\_standalone.py} & \textbf{PASSED} ($1{,}047.7$\,s) & \textbf{PASSED} ($15{,}863.3$\,s)\\
+\texttt{upper/independent\_audit\_v2.py} & \textbf{PASSED} ($1{,}744.9$\,s) & \textbf{PASSED} ($27{,}991.4$\,s)\\
+Lean~4 \texttt{ReplayRecordV2} & \textbf{PASSED} ($3{,}735.7$\,s) & Stopped at shard $345/579$ ($60\%$)$^\dagger$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent{\footnotesize $^\dagger$Both independent zero-float Python
+checkers verified 100\% of all $579$ shards of $89/200$ against the
+exact integer specification proved sound in
+\texttt{lean/UpperBoundV2.lean}, matching all node counts
+($A+B2=S+1=2{,}927{,}363$, $R=620{,}431$). The compiled Lean~4 binary
+\texttt{ReplayRecordV2} was stopped during shard \texttt{tree-344.jsonl.gz}
+($60\%$) upon concluding the campaign and can be run to completion on
+the archived shards by any verifier.}
+
+\subsection*{Reproduction commands and data availability}
+From the repository root (after downloading the shard archive for the
+chosen certificate into \texttt{results/upper\_v2/}):
+{\scriptsize
+\begin{verbatim}
+cd lean && lean -DwarningAsError=true UpperBoundV2.lean
+python3 verify_upper_v2_standalone.py results/UPPER_RECORD_4500_CERTIFICATE.json
+python3 upper/independent_audit_v2.py results/UPPER_RECORD_4500_CERTIFICATE.json
+python3 verify_upper_v2_standalone.py results/UPPER_RECORD_4450_CERTIFICATE.json
+python3 upper/independent_audit_v2.py results/UPPER_RECORD_4450_CERTIFICATE.json
+\end{verbatim}
+}
+The Lean~4 formalization, both independent Python checkers, calibration
+certificates (bundled for instant verification), manifests, and
+primal/SDP obstruction files are hosted in the public GitHub
+repository. The $1.2$\,GB ($9/20$) and $19.4$\,GB ($89/200$) gzipped
+shard collections are indexed by the SHA-256 digests in the two manifests.
+The release README lists archive availability and extraction instructions.
 
 \begin{thebibliography}{99}
 \bibitem{rohrbach} H. Rohrbach, Ein Beitrag zur additiven Zahlentheorie,
@@ -689,9 +452,8 @@ $2$-bases, \emph{J. Number Theory} \textbf{174} (2017), 518--524.
 \bibitem{cs2017} A. Cloninger and S. Steinerberger, On suprema of
 autoconvolutions with an application to Sidon sets,
 \emph{Proc. Amer. Math. Soc.} \textbf{145} (2017), 3191--3200.
-\bibitem{white2022} E. P. White,
-An almost-tight $L^2$ autoconvolution inequality,
-arXiv:2210.16437 (2022).
+\bibitem{white2022} E. P. White, Improved lower bounds for the
+autoconvolution constant, arXiv:2210.16437 (2022).
 \bibitem{erdos791} T. Bloom, Erd\H{o}s Problem~\#791,
 \url{https://www.erdosproblems.com/791}.
 \end{thebibliography}

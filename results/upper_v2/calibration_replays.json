@@ -1,0 +1,108 @@
+{
+  "8": [
+    {
+      "report": {
+        "manifest_sha256": "a9a3529769a76ed00d65ab7b362f3147a976253c49f8f6a8a57853421a62d42b",
+        "nodes": {
+          "A": 5,
+          "B2": 15,
+          "R": 9,
+          "S": 19
+        },
+        "shard_sha256": [
+          "344066155fee0187d1f4aa9ade42a40665575b4319bf7a714e9cda32edca1c78"
+        ],
+        "target": [
+          49,
+          100
+        ],
+        "verified": true
+      },
+      "seconds": 0.0554833859205246
+    },
+    {
+      "report": {
+        "manifest_sha256": "a9a3529769a76ed00d65ab7b362f3147a976253c49f8f6a8a57853421a62d42b",
+        "nodes": {
+          "A": 5,
+          "B2": 15,
+          "R": 9,
+          "S": 19
+        },
+        "shard_sha256": [
+          "344066155fee0187d1f4aa9ade42a40665575b4319bf7a714e9cda32edca1c78"
+        ],
+        "target": [
+          49,
+          100
+        ],
+        "verified": true
+      },
+      "seconds": 0.056474409997463226
+    }
+  ],
+  "16": [
+    {
+      "report": {
+        "manifest_sha256": "644d659e278eee2f3df80c9cdc5667a57b295854f4bc0345cc74e317ff1769e0",
+        "nodes": {
+          "A": 4,
+          "B2": 509,
+          "R": 74,
+          "S": 512
+        },
+        "shard_sha256": [
+          "73a0ab285a9a1b80b354432fe8ac1a5fd4b3037d503e7a58fbb3c53242c31b47"
+        ],
+        "target": [
+          47,
+          100
+        ],
+        "verified": true
+      },
+      "seconds": 0.2589796632528305
+    },
+    {
+      "report": {
+        "manifest_sha256": "644d659e278eee2f3df80c9cdc5667a57b295854f4bc0345cc74e317ff1769e0",
+        "nodes": {
+          "A": 4,
+          "B2": 509,
+          "R": 74,
+          "S": 512
+        },
+        "shard_sha256": [
+          "73a0ab285a9a1b80b354432fe8ac1a5fd4b3037d503e7a58fbb3c53242c31b47"
+        ],
+        "target": [
+          47,
+          100
+        ],
+        "verified": true
+      },
+      "seconds": 0.3539932072162628
+    }
+  ],
+  "rejected": {
+    "raised_floor": {
+      "verify_upper_v2_standalone.py": "ValueError: invalid lower bound",
+      "upper/independent_audit_v2.py": "ValueError: bad floor"
+    },
+    "bad_digest": {
+      "verify_upper_v2_standalone.py": "ValueError: shard digest mismatch",
+      "upper/independent_audit_v2.py": "ValueError: incorrect SHA-256"
+    },
+    "A_equality": {
+      "verify_upper_v2_standalone.py": "ValueError: A leaf fails strict bound",
+      "upper/independent_audit_v2.py": "ValueError: non-strict leaf"
+    },
+    "B2_equality": {
+      "verify_upper_v2_standalone.py": "ValueError: B2 leaf fails strict bound",
+      "upper/independent_audit_v2.py": "ValueError: non-strict leaf"
+    },
+    "negative_square_weight": {
+      "verify_upper_v2_standalone.py": "ValueError: negative weight or index",
+      "upper/independent_audit_v2.py": "ValueError: invalid integer"
+    }
+  }
+}

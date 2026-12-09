@@ -1,0 +1,42 @@
+{
+  "manifest_sha256": "a9a3529769a76ed00d65ab7b362f3147a976253c49f8f6a8a57853421a62d42b",
+  "resolved_nodes": 48,
+  "product_leaves": 15,
+  "claims": {
+    "actualCalibrationGrid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "actualCalibrationAsymptotic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "seconds": 187.94984537363052,
+  "source_sha256": {
+    "DirectKernel.lean": "da108a6c46a499fdf2ea2f725de341d07684a9535301ad5023f2e92f113c40f7",
+    "FixtureData.lean": "ee6aeb5f45ed52e857e14d698acc40c56801ca361086bb948152dbad31066efc",
+    "FixtureTactic.lean": "6645762f88bfca10f0e056741fcf5df05c768ef811ac7b89359772738ef15ed5",
+    "KernelCalibrationV2.lean": "fe9ce511a14d7e8c1f5720a6a059033a53814afdd009b1412128849403e57cba",
+    "Product11.lean": "77c3e4a490864d870d6832aaa9fcc2eb9cfc86d0b8b0824edcb625565242323f",
+    "Product12.lean": "6858aea5d30ef07082cfb45f1193a1862e659919df27c4799245b8f714ba1426",
+    "Product13.lean": "68b0e683cc1b4a5dac1ef6af51af303bd17d086b30b3b04f56e1c1c469faba78",
+    "Product14.lean": "1d8ec0ad6f652e9cba4712c7c40f28f51faf3bd81da07114b709c923e87a3527",
+    "Product16.lean": "0fa9a06903602fdb7ec05fd83463b531245f54c93604e914bdbf8ba937a82921",
+    "Product18.lean": "580a4b4a6d197b67e5c9c538a2c9268aad7c12b2cf0b04eeb2bdd6c4519b7cc0",
+    "Product19.lean": "511f8f9bbb0ab4e00fb0ac29592a1bf2fec1e9dc4eccf50547f24ea24c3fa595",
+    "Product22.lean": "161d7e0e540aa6d2d3a459fc4d3811548abb16d360ec0fb3d27388c0f2fd1573",
+    "Product24.lean": "4b9c28b5bf5404847af318d08d4a621a1c6fe352d35d79e0263fa709cbfa7cc8",
+    "Product28.lean": "f6a1295f9d74f083c51cf373b7ef726233ed6556a0b0410b87be9830e9b0e206",
+    "Product29.lean": "284781659624f308aa0ae0d65b33c3c029704efc8ba117b75e1275aef2a04b90",
+    "Product35.lean": "cfcc3b2a18478701aafd3788fb8e46dd6747059475f370bbc218bc64309aa13f",
+    "Product38.lean": "f1b4b72887d4f1083978db5f9e935da030bf7895ca1c88f6a96d7a1633a67889",
+    "Product39.lean": "31520c21550d3ecc83dc139fbc2527b3ca34d0f7bf7f432b64c5217b04635e38",
+    "Product42.lean": "aa2ea3a1fe2df04f20f417090fbd97d2fb0e0c57018eae32dc618c66a99294e9",
+    "UpperBoundV2.lean": "530d0499917575813ae5266662ef36582e6322ef88fb7e4be50a4325ab20d56b"
+  },
+  "source_git_commit": "38e27ae7273c279155998b06ed17539e6ca8d54a",
+  "git_only_build": true
+}

@@ -1,0 +1,6 @@
+Closed export ready for the three-core audit allocation.
+Three-core replay allocation has taken custody of the closed export.
+exported 620431 579 20f02a1eff25abfad93fff09cb55145d5ee24b9e3ebaf549bd2f10b2aa49fb04
+clean replay scratch /dev/shm package bytes 19438812248
+verify_upper_v2_standalone.py 15863.345 True {'A': 637034, 'B2': 2290329, 'R': 620431, 'S': 2927362}
+upper/independent_audit_v2.py 27991.443 True {'A': 637034, 'B2': 2290329, 'R': 620431, 'S': 2927362}

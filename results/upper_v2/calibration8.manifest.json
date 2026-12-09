@@ -1,0 +1,1 @@
+{"version":2,"mode":"EXTREMAL_BNB","M":8,"D":1024,"c_num":49,"c_den":100,"gamma_num":999,"gamma_den":1000,"L":[0,361,511,626,723,809,886,957,1024],"U":[0,528,732,890,1024,1024,1024,1024,1024],"shards":[{"file":"calibration8.manifest.tree.jsonl.gz","sha256":"344066155fee0187d1f4aa9ade42a40665575b4319bf7a714e9cda32edca1c78","count":9}],"proof":["R",1]}

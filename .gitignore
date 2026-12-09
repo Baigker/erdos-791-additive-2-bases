@@ -1,6 +1,8 @@
-# Large proof shard (185.3 MB) exceeds GitHub's 100 MB per-file Git limit.
-# Distribute via GitHub Release Asset v1.0-0.4540 instead of committing to Git.
-results/upper/finish32_4540a.tree.jsonl.gz
+# Large proof shard collections (1.2 GB for 9/20; 19.4 GB for 89/200)
+# are hosted as external Release / Zenodo / Hugging Face assets.
+results/upper_v2/record_4500/
+results/upper_v2/record_4450/
+results/upper_v2/ReplayRecordV2
 
 # Build and runtime caches
 __pycache__/
@@ -10,6 +12,7 @@ __pycache__/
 *.ilean
 *.aux
 *.log
+!results/upper_v2/bank_4450_replays.log
 *.out
 *.toc
 *.fls
