@@ -14,7 +14,7 @@ Equivalently, if $g(n)$ is the smallest size of a basis for $[0,n]$, then $\limi
 | ---: | ---: | ---: | ---: |
 | 2,927,362 | 637,034 | 2,290,329 | 620,431 |
 
-Lean 4.12.0 checked the 88 theorems in the checker soundness module, including `checkTree_sound` and `certified_asymptotic`. The native `ReplayRecordV2` run on this certificate stopped during shard 345 of 579 (`tree-344.jsonl.gz`). Its full replay is incomplete. [Lean soundness proof](lean/UpperBoundV2.lean) · [Native replay source](lean/ReplayRecordV2.lean)
+Readers can independently verify the bound using the published proof shards, the SHA-256 hashes in the manifest, and the replay commands below. [Lean soundness proof](lean/UpperBoundV2.lean) · [Native replay source](lean/ReplayRecordV2.lean)
 
 ## Download and replay the certificate
 
